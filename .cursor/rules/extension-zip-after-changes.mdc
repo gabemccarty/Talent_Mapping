@@ -1,0 +1,15 @@
+---
+description: After any Chrome extension change, update the distribution zip.
+alwaysApply: true
+---
+
+# Extension zip: update after changes
+
+Whenever you change the Chrome extension (e.g. files in `chrome_extension/` or the sibling `chrome_extension` directory used by this project), **update the zip** as part of the same work.
+
+- **Zip path:** `talent-mapping-product/recruiter-export-extension.zip`
+- **How:** From the extension root (e.g. `chrome_extension/`), run:
+  ```bash
+  cd /path/to/chrome_extension && zip -r /path/to/talent-mapping-product/recruiter-export-extension.zip . -x "*.git*" -x ".DS_Store"
+  ```
+- **When:** After implementing, fixing, or revising extension code—don’t leave the zip stale. If the user asks for an “updated zip,” do this. If you’ve just made extension changes, include the zip update in the same response unless the user says otherwise.

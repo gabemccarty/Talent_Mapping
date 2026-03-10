@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <title>Talent Map - Recruiting Pipeline (RocketReach -> Gem -> Map)</title>
+  <style>
+    :root {
+      --bg-dark: #0f1419;
+      --bg-medium: #1a2332;
+      --bg-light: #243044;
+      --bg-card: #1e2a3a;
+      --text-primary: #e6edf3;
+      --text-secondary: #7d8da6;
+      --border-color: #2d3a4f;
+      --accent: #3fb950;
+      --accent-hover: #56d364;
+      --chart-1: #3fb950;
+      --chart-2: #58a6ff;
+      --chart-3: #a371f7;
+      --chart-4: #f0883e;
+      --chart-5: #f85149;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: var(--text-primary); }
+    #landing {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 32px 24px 24px; z-index: 5; overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+    #landing.hidden { display: none; }
+    .landing-card {
+      width: 100%; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px;
+    }
+    .landing-card h1 { margin: 0 0 8px 0; font-size: 1.35rem; }
+    .landing-card p { color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 16px 0; }
+    .landing-card label { display: block; font-size: 0.85rem; margin-bottom: 4px; color: var(--text-secondary); }
+    .landing-card input[type="text"], .landing-card input[type="password"] {
+      width: 100%; padding: 10px 12px; margin-bottom: 12px; background: var(--bg-light); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;
+    }
+    .landing-card textarea {
+      width: 100%; height: 140px; padding: 12px; margin-bottom: 12px; background: var(--bg-light); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-primary); font-size: 0.8rem; font-family: inherit; resize: vertical;
+    }
+    .landing-card .drop-zone {
+      position: relative;
+      border: 2px dashed var(--border-color); border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 12px;
+      color: var(--text-secondary); font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s;
+    }
+    .landing-card .drop-zone:hover, .landing-card .drop-zone.dragover { border-color: var(--accent); color: var(--text-primary); }
+    .landing-card .drop-zone input[type="file"] {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0;
+    }
+    .landing-card button {
+      width: 100%; padding: 12px; background: var(--accent); color: #0f1419; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .landing-card button:hover { filter: brightness(1.1); background: var(--accent-hover); }
+    .landing-card button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .landing-card button.gem-btn { background: #6f42c1; margin-top: 8px; }
+    .landing-card button.gem-btn.load { background: #0a66c2; }
+    .landing-card .error { color: #f85149; font-size: 0.85rem; margin-top: 8px; }
+    .landing-card .file-attached { color: var(--accent); font-size: 0.85rem; margin-top: 6px; }
+    .landing-logo-wrap { text-align: center; margin-bottom: 24px; }
+    .landing-logo-wrap img { width: 288px; height: 288px; display: inline-block; vertical-align: middle; }
+    .landing-maps-row { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+    .landing-maps-row label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-secondary); }
+    .landing-maps-row select {
+      width: 100%; padding: 10px 12px; background: var(--bg-light); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-primary); font-size: 0.9rem; cursor: pointer;
+    }
+    .landing-maps-row select:focus { outline: none; border-color: var(--accent); }
+    .gem-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+    .gem-section h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--text-primary); }
+    .gem-section select {
+      width: 100%; padding: 10px 12px; margin-bottom: 8px; background: var(--bg-light); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-primary); font-size: 0.9rem; cursor: pointer;
+    }
+    .gem-section .create-new-row { margin-top: 8px; }
+    .gem-section .create-new-row.hidden { display: none; }
+    .gem-project-list {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 2px;
+      max-height: 220px; overflow-y: auto; z-index: 100;
+      background: var(--bg-medium); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .gem-project-list [role="option"] {
+      padding: 8px 12px; cursor: pointer; font-size: 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .gem-project-list [role="option"]:last-child { border-bottom: none; }
+    .gem-project-list [role="option"]:hover, .gem-project-list [role="option"].highlight { background: var(--bg-light); }
+    #map-view { position: absolute; inset: 0; display: none; flex-direction: column; z-index: 1; }
+    #map-view.visible { display: flex; }
+    #list-view {
+      flex: 1; min-height: 0; overflow: hidden; flex-direction: column;
+      background: var(--bg-dark); display: flex;
+    }
+    #list-view .list-view-header {
+      position: relative; z-index: 2; flex-shrink: 0;
+      background: var(--bg-medium); border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem 1rem; display: flex; flex-direction: column; gap: 1rem;
+      pointer-events: auto;
+    }
+    #list-view-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+    #list-view-content { flex: 0 0 auto; padding: 1rem 1.5rem; }
+    #list-view .list-view-search-wrap {
+      display: flex; align-items: center; gap: 0.5rem; width: 100%;
+    }
+    #list-view .list-view-search {
+      flex: 1; min-width: 0;
+      padding: 0.5rem 0.75rem; font-size: 0.9rem;
+      background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px;
+      color: var(--text-primary); outline: none;
+    }
+    #list-view .list-view-search::placeholder { color: var(--text-secondary); opacity: 0.8; }
+    #list-view .list-view-search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(88,166,255,0.2); }
+    #list-view .list-view-toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      font-size: 0.85rem; color: var(--text-secondary);
+    }
+    #list-view .list-view-toolbar .group-by-wrap { display: flex; align-items: center; gap: 0.35rem; }
+    #list-view .list-view-header select {
+      padding: 0.4rem 0.65rem; font-size: 0.85rem; background: var(--bg-light); border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-primary); cursor: pointer;
+    }
+    #list-view .list-view-header .enrich-btn {
+      padding: 0.4rem 0.75rem; font-size: 0.85rem; background: #6f42c1; color: #fff; border: none;
+      border-radius: 6px; cursor: pointer; font-weight: 500;
+    }
+    #list-view .list-view-header .enrich-btn:hover { filter: brightness(1.1); }
+    #list-view .list-view-header .enrich-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #list-view .list-view-header .save-share-btn {
+      padding: 0.4rem 0.75rem; font-size: 0.85rem; background: var(--accent); color: #fff; border: none;
+      border-radius: 6px; cursor: pointer; font-weight: 500;
+    }
+    #list-view .list-view-header .save-share-btn:hover { filter: brightness(1.1); }
+    #list-view .list-view-header .save-share-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #list-view .list-view-header .add-to-list-btn {
+      padding: 0.4rem 0.75rem; font-size: 0.85rem; background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 500;
+    }
+    #list-view .list-view-header .add-to-list-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+    #list-view .list-view-header .add-to-list-btn:disabled { opacity: 0.7; cursor: default; }
+    #enrich-status { font-size: 0.9rem; color: var(--text-primary); min-height: 1.5em; font-weight: 500; }
+    #enrich-status .enrich-count { color: var(--accent); font-weight: 600; }
+    #enrich-status a { color: var(--accent); }
+    #enrich-last-sync { font-size: 0.75rem; color: var(--text-secondary); }
+    #enrich-last-sync.hidden { display: none; }
+    .list-view-meta { font-size: 0.75rem; color: var(--text-secondary); }
+    .list-view-meta a { color: var(--text-secondary); text-decoration: none; }
+    .list-view-meta a:hover { color: var(--accent); text-decoration: underline; }
+    .list-view-meta-sep { margin-left: 0.5rem; }
+    .list-view-brand {
+      flex-shrink: 0; padding: 1.25rem 1.5rem 1.25rem;
+      background: var(--bg-medium); border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+      position: relative; z-index: 1;
+    }
+    .list-view-brand .title-wrap { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
+    .list-view-brand .header-logo { width: 96px; height: 96px; flex-shrink: 0; }
+    .list-view-brand .title-block { margin: 0.25rem 0 0; }
+    .list-view-brand h1 { margin: 0 0 0.25rem 0; font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+    .list-view-brand .subtitle { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; margin: 0; }
+    .list-view-brand .stats { display: flex; gap: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); padding-top: 0.35rem; }
+    .list-view-brand .stats strong { color: var(--text-primary); }
+    .dept-card {
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;
+    }
+    .dept-card .dept-header {
+      padding: 0.65rem 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      border-left: 4px solid var(--dept-color, var(--border-color)); transition: background 0.2s;
+    }
+    .dept-card .dept-header:hover { background: var(--bg-light); }
+    .dept-card .dept-name { font-weight: 600; font-size: 0.9rem; }
+    .dept-card .dept-count { font-size: 0.8rem; color: var(--text-secondary); }
+    .dept-card .dept-body { padding: 0 0 0.85rem 0.85rem; }
+    .dept-card.collapsed .dept-body { display: none; }
+    .dept-card.org-tier .dept-body { padding-left: 0.5rem; }
+    .team-subsection { margin-top: 0.5rem; margin-left: 0.5rem; border-left: 2px solid var(--border-color); padding-left: 0.5rem; }
+    .team-subsection .team-header { padding: 0.4rem 0.5rem; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .team-subsection .team-header:hover { background: var(--bg-light); border-radius: 4px; }
+    .team-subsection .team-header .dept-name { font-weight: 500; }
+    .team-subsection .dept-body { padding: 0.25rem 0 0.5rem 0; }
+    .tier-section { margin-top: 0.65rem; }
+    .tier-section .tier-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);
+      margin-bottom: 0.35rem; padding-left: 0.25rem; border-left: 2px solid var(--dept-color, var(--border-color));
+    }
+    .employee-card {
+      padding: 0.6rem 0.85rem; margin-bottom: 0.35rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;
+      border-left: 4px solid var(--dept-color, var(--accent)); transition: transform 0.2s, border-color 0.2s;
+    }
+    .employee-card:hover { transform: translateX(4px); border-color: var(--accent); }
+    .employee-card .emp-name { font-weight: 500; font-size: 0.9rem; }
+    .employee-card .emp-name a { color: var(--accent); text-decoration: none; }
+    .employee-card .emp-name a:hover { text-decoration: underline; }
+    .employee-card .emp-title { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem; }
+    .employee-card .emp-location { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.1rem; }
+    .employee-card .emp-about { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.35rem; line-height: 1.3; opacity: 0.9; }
+    .employee-card .emp-details-toggle {
+      display: inline-block; margin-top: 0.4rem; font-size: 0.75rem; color: var(--accent); cursor: pointer; user-select: none;
+    }
+    .employee-card .emp-details-toggle:hover { text-decoration: underline; }
+    .employee-card .emp-details { display: none; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color); }
+    .employee-card.expanded .emp-details { display: block; }
+    .employee-card .emp-details .emp-about-full { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+    .employee-card .emp-experience { margin-top: 0.5rem; }
+    .employee-card .emp-experience-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    .employee-card .emp-experience-item { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.2rem; padding-left: 0.5rem; border-left: 2px solid var(--border-color); }
+    .employee-card .emp-experience-item strong { color: var(--text-primary); font-weight: 600; }
+    .employee-card .emp-experience-desc { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.4; margin-top: 0.15rem; margin-bottom: 0.4rem; padding-left: 0.4rem; border-left: 2px solid var(--border-color); white-space: pre-wrap; word-break: break-word; }
+    .employee-card .emp-skills-snippet { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.3; }
+    .employee-card .emp-skills { margin-top: 0.5rem; }
+    .employee-card .emp-skills-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
+    .employee-card .emp-skill-tag { font-size: 0.7rem; padding: 0.2rem 0.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-secondary); }
+    .employee-card .emp-expand-btn { margin-top: 0.35rem; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; user-select: none; display: inline-block; padding: 0.2rem 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-medium); }
+    .employee-card .emp-expand-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .expand-card-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box; }
+    .expand-card-overlay.visible { display: flex; }
+    .expand-card-modal { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; max-width: 520px; width: 100%; max-height: 85vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    .expand-card-modal .expand-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .expand-card-modal .expand-card-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+    .expand-card-modal .expand-card-close { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.25rem; line-height: 1; padding: 0.25rem; }
+    .expand-card-modal .expand-card-close:hover { color: var(--text-primary); }
+    .expand-card-modal .expand-card-body { padding: 1rem 1.25rem 1.25rem; overflow-y: auto; flex: 1; }
+    .expand-card-modal .expand-card-section { margin-bottom: 1rem; }
+    .expand-card-modal .expand-card-section:last-child { margin-bottom: 0; }
+    .expand-card-modal .expand-card-section-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .expand-card-modal .expand-card-section-content { font-size: 0.85rem; color: var(--text-primary); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .expand-card-modal .expand-card-section-content a { color: var(--accent); }
+    .expand-card-modal .expand-card-experience-block { margin-bottom: 0.75rem; }
+    .expand-card-modal .expand-card-experience-block:last-child { margin-bottom: 0; }
+    .expand-card-modal .expand-card-experience-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.25rem; padding-left: 0.5rem; border-left: 2px solid var(--border-color); white-space: pre-wrap; word-break: break-word; }
+    .expand-card-modal .expand-card-bullets { margin: 0.25rem 0 0 0; padding-left: 1.1rem; list-style: disc; font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); }
+    .expand-card-modal .expand-card-bullets li { margin-bottom: 0.25rem; }
+    .expand-card-modal .expand-card-bullets li:last-child { margin-bottom: 0; }
+    .title-wrap .edit-title-btn { margin-left: 0.5rem; padding: 0.2rem 0.5rem; font-size: 0.7rem; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+    .title-wrap .edit-title-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+    .title-wrap .edit-title-input { margin-left: 0; width: 12rem; padding: 0.2rem 0.4rem; font-size: 1rem; font-weight: 600; background: var(--bg-medium); border: 1px solid var(--accent); border-radius: 4px; color: var(--text-primary); display: none; }
+    .title-wrap .edit-title-input.visible { display: inline-block; }
+    .title-wrap .edit-title-input + .edit-title-btn { margin-left: 0.25rem; }
+    .refresh-data-banner { margin-top: 0.5rem; padding: 0.6rem 0.85rem; background: var(--bg-card); border: 1px solid var(--accent); border-radius: 8px; font-size: 0.85rem; color: var(--text-primary); }
+    .refresh-data-banner.hidden { display: none; }
+    .refresh-data-banner:not(.hidden) { display: block; }
+    .refresh-data-btn { margin-left: 0.5rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer; background: var(--accent); color: var(--bg-dark); border: none; border-radius: 4px; }
+    .refresh-data-btn:hover { opacity: 0.9; }
+    .hint {
+      position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); font-size: 0.75rem; color: var(--text-secondary);
+      background: rgba(22,27,34,0.9); padding: 0.5rem 1rem; border-radius: 8px; pointer-events: none; z-index: 10;
+    }
+    #talent-dashboard { padding: 1.25rem 1.5rem 1.5rem; margin: 0; border-bottom: 1px solid var(--border-color); background: var(--bg-medium); flex: 0 0 auto; max-width: 100%; box-sizing: border-box; }
+    .dashboard-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); margin-bottom: 1rem; font-weight: 600; }
+    .insight-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    @media (min-width: 600px) { .insight-cards { grid-template-columns: repeat(5, 1fr); } }
+    .insight-card {
+      padding: 0.9rem 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s; text-align: center;
+    }
+    .insight-card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .insight-card .value { font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1.2; display: block; }
+    .insight-card .label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.04em; display: block; }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 880px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } }
+    .chart-section {
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;
+      margin-bottom: 0; min-width: 0;
+    }
+    .chart-section h3 { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.75rem 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); text-transform: uppercase; letter-spacing: 0.04em; }
+    .chart-section .chart-bars { max-height: 320px; overflow-y: auto; }
+    .chart-bar-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 2fr) 3rem; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; font-size: 0.8rem; min-height: 26px; }
+    .chart-bar-label { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chart-bar-track { height: 18px; background: var(--bg-light); border-radius: 4px; overflow: hidden; min-width: 0; }
+    .chart-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+    .chart-bar-count { text-align: right; color: var(--text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .chart-bar-wrap[role="button"] { cursor: pointer; padding: 0.15rem 0; border-radius: 4px; margin: 0 -0.15rem; padding-left: 0.15rem; padding-right: 0.15rem; }
+    .chart-bar-wrap[role="button"]:hover { background: var(--bg-light); }
+    .chart-bar-wrap[role="button"]:hover .chart-bar-label { color: var(--accent); }
+    .view-tabs { display: flex; gap: 0.25rem; margin-bottom: 0; flex-wrap: wrap; padding: 0.5rem 1.5rem 0.75rem; background: var(--bg-medium); border-bottom: 1px solid var(--border-color); }
+    .view-tab {
+      padding: 0.4rem 0.75rem; font-size: 0.8rem; background: transparent; border: 1px solid var(--border-color);
+      border-radius: 6px; color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+    .view-tab:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chart-legend { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--border-color); font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .chart-legend-items { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.4rem; }
+    .chart-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; text-transform: none; color: var(--text-secondary); }
+    .chart-legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .reporting-tree { padding: 0 0 1rem 0; }
+    .tree-node { margin: 0.15rem 0; }
+    .tree-node-header { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 8px; cursor: pointer; user-select: none; transition: background 0.2s; border-left: 4px solid var(--border-color); }
+    .tree-node-header:hover { background: var(--bg-light); }
+    .tree-node-header .tree-toggle { font-size: 0.75rem; color: var(--text-secondary); width: 1.2rem; text-align: center; }
+    .tree-node-header .tree-toggle::before { content: '▶'; }
+    .tree-node.expanded .tree-node-header .tree-toggle::before { content: '▼'; }
+    .tree-node-children { margin-left: 1.25rem; border-left: 2px solid var(--border-color); padding-left: 0.5rem; }
+    .tree-node.expanded .tree-node-children { display: block; }
+    .tree-node:not(.expanded) .tree-node-children { display: none; }
+    .tree-node-header.tree-leaf { cursor: default; }
+    .tree-node-header.tree-leaf .tree-toggle { visibility: hidden; }
+    .tree-level-0 .tree-node-header { font-weight: 600; background: var(--bg-card); border-color: var(--accent); }
+    .tree-level-1 .tree-node-header { font-weight: 500; }
+    .tree-level-2 .tree-node-header { font-weight: 500; font-size: 0.9rem; }
+    .tree-level-3 .tree-node-header { font-weight: 400; font-size: 0.9rem; }
+    .tree-node-header .tree-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .tree-node-header .tree-count { font-size: 0.8rem; color: var(--text-secondary); flex-shrink: 0; }
+    .tree-node-header a { color: var(--accent); text-decoration: none; }
+    .tree-node-header a:hover { text-decoration: underline; }
+    .location-section { margin-bottom: 1.5rem; }
+    .location-section-header { font-size: 1rem; font-weight: 600; color: var(--text-primary); padding: 0.75rem 1rem; background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px 10px 0 0; border-bottom: 2px solid var(--accent); }
+    .location-section-body { padding: 0 0 0.5rem 0; background: var(--bg-card); border: 1px solid var(--border-color); border-top: none; border-radius: 0 0 10px 10px; }
+    .location-section-body .dept-card { border-radius: 8px; margin: 0.5rem 1rem 1rem; }
+    .location-section-body .dept-card:first-child { margin-top: 0.75rem; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="landing">
+    <div class="landing-logo-wrap"><img src="/favicon.svg" alt="" role="presentation"></div>
+    <div class="landing-card">
+      <div class="landing-maps-row">
+        <label for="saved-maps-select">Open a saved map</label>
+        <select id="saved-maps-select" aria-label="Choose a saved map to open">
+          <option value="">Select a saved map…</option>
+        </select>
+      </div>
+      <h1>Talent Map</h1>
+      <p>Drop a CSV file or click to choose one. You can also paste CSV into the box below. Then click <strong>Generate Map</strong>.</p>
+      <label for="company-filter">Company filter (optional)</label>
+      <input type="text" id="company-filter" placeholder="e.g. Meta">
+      <div class="drop-zone" id="drop-zone" role="button" tabindex="0">Drop CSV file here or click to choose</div>
+      <input type="file" id="file-input" accept=".csv,text/csv,text/plain" aria-label="Choose CSV file" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+      <div id="file-attached" class="file-attached" aria-live="polite"></div>
+      <label for="csv-paste">CSV data (from file or paste)</label>
+      <textarea id="csv-paste" placeholder="CSV will appear here when you drop or select a file, or paste here." rows="8"></textarea>
+      <button type="button" id="generate-btn">Generate Map</button>
+      <div class="error" id="landing-error"></div>
+    </div>
+  </div>
+  <div id="map-view">
+    <div id="list-view">
+      <header class="list-view-brand" aria-label="Map title and stats">
+        <div class="title-wrap">
+          <img src="/favicon.svg" alt="" class="header-logo" role="presentation">
+          <div class="title-block">
+            <h1 id="map-title">Talent Map</h1>
+            <input type="text" id="edit-title-input" class="edit-title-input" placeholder="Map title" aria-label="Edit map title" maxlength="120">
+            <button type="button" id="edit-title-btn" class="edit-title-btn" aria-label="Edit map title">Edit</button>
+            <div class="subtitle" id="view-subtitle">Org · Teams · Seniority · Locations</div>
+          </div>
+        </div>
+        <div class="stats">
+          <span class="stat"><strong id="total-count">0</strong> people</span>
+          <span class="stat"><strong id="org-count">0</strong> orgs</span>
+          <span class="stat"><strong id="location-count">0</strong> locations</span>
+        </div>
+      </header>
+      <div class="list-view-header">
+        <div class="list-view-search-wrap">
+          <input type="text" id="list-search" class="list-view-search" placeholder="Search location, title, skills…" aria-label="Search candidates">
+        </div>
+        <div class="list-view-toolbar">
+          <span>Group by: <span class="group-by-wrap"><select id="list-group-by" aria-label="Group by">
+            <option value="org-then-team">Org then Team</option>
+            <option value="reporting-tree">Reporting tree</option>
+            <option value="org">Org</option>
+            <option value="team">Team</option>
+            <option value="seniority">Seniority</option>
+            <option value="skills">Skills</option>
+            <option value="title">Title</option>
+            <option value="location">Location</option>
+          </select></span></span>
+          <button type="button" id="resume-enrich-btn" class="enrich-btn resume-btn" style="display:none;">Resume enrichment</button>
+          <button type="button" id="enrich-linkedin-btn" class="enrich-btn">Enrich from LinkedIn</button>
+          <button type="button" id="pause-enrich-btn" class="enrich-btn" style="display:none; margin-left: 0.5rem;">Pause enrichment</button>
+          <button type="button" id="import-updated-csv-btn" class="add-to-list-btn" title="Upload a new CSV to enrich only new profiles (monthly refresh)">Import updated CSV</button>
+          <input type="file" id="import-updated-csv-input" accept=".csv,text/csv,text/plain" aria-label="Import updated CSV" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+          <button type="button" id="save-share-btn" class="save-share-btn">Save & get shareable link</button>
+          <button type="button" id="add-to-list-btn" class="add-to-list-btn" title="Show this map in the landing page dropdown">Save to talent map list</button>
+        </div>
+        <div id="enrich-status"></div>
+        <div id="refresh-data-banner" class="refresh-data-banner hidden" role="alert">
+          This map was saved before the latest data format. Re-enrich from LinkedIn to capture full role descriptions, emails, notes, and improved buckets.
+          <button type="button" id="refresh-data-scroll-btn" class="refresh-data-btn">Enrich from LinkedIn</button>
+        </div>
+        <div id="enrich-last-sync" class="hidden"></div>
+        <div class="list-view-meta">
+          <a href="/api/maps/list" target="_blank" rel="noopener">Check stored maps (DB)</a>
+          <span class="list-view-meta-sep" title="Rebuild Go binary (make build) to update UI">· UI v2</span>
+        </div>
+      </div>
+      <div id="list-view-scroll">
+        <div id="talent-dashboard" class="hidden"></div>
+        <div class="view-tabs hidden" id="view-tabs"></div>
+        <div id="list-view-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="expand-card-overlay" class="expand-card-overlay" aria-hidden="true" role="dialog" aria-labelledby="expand-card-title">
+    <div class="expand-card-modal">
+      <div class="expand-card-header">
+        <h2 id="expand-card-title" class="expand-card-title"></h2>
+        <button type="button" class="expand-card-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="expand-card-body" id="expand-card-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/parser.js"></script>
+  <script>
+    (function () {
+      var dropZone = document.getElementById('drop-zone');
+      var fileInput = document.getElementById('file-input');
+      var fileAttached = document.getElementById('file-attached');
+      var csvPaste = document.getElementById('csv-paste');
+      var companyFilter = document.getElementById('company-filter');
+      var generateBtn = document.getElementById('generate-btn');
+      var landingError = document.getElementById('landing-error');
+      var landing = document.getElementById('landing');
+      var mapView = document.getElementById('map-view');
+      var mapTitle = document.getElementById('map-title');
+      var totalCount = document.getElementById('total-count');
+      var orgCountEl = document.getElementById('org-count');
+      var locationCount = document.getElementById('location-count');
+
+      (function initSavedMapsDropdown() {
+        var sel = document.getElementById('saved-maps-select');
+        if (!sel) return;
+        fetch('/api/maps/list').then(function (r) { return r.ok ? r.json() : { maps: [] }; }).then(function (data) {
+          var maps = (data && data.maps) || [];
+          for (var i = 0; i < maps.length; i++) {
+            var m = maps[i];
+            var raw = (m.company_name || m.slug || 'Map').trim();
+            var displayName = (raw === 'Enriched from LinkedIn' || raw === 'Enrichment in progress' || !raw) ? 'Talent Map' : (raw.slice(-11) === ' Talent Map' ? raw : raw + ' Talent Map');
+            var label = displayName + ' (' + (m.profile_count != null ? m.profile_count : 0) + ' profiles)';
+            var opt = document.createElement('option');
+            opt.value = m.slug || '';
+            opt.textContent = label;
+            sel.appendChild(opt);
+          }
+        }).catch(function () {});
+        sel.addEventListener('change', function () {
+          var slug = (this.value || '').trim();
+          if (slug) window.location = (window.location.origin || '') + '/?map=' + encodeURIComponent(slug);
+        });
+      })();
+
+      var listSearchQuery = '';
+      var enrichedProfilesByUrl = {};
+
+      function normalizeLiUrlForMatch(url) {
+        if (!url || typeof url !== 'string') return '';
+        var u = String(url).trim().toLowerCase().split(/[\?#]/)[0];
+        if (u.indexOf('linkedin.com/in/') !== -1) return u;
+        var slug = (url.match(/linkedin\.com\/in\/([a-zA-Z0-9_.-]+)/i) || [])[1];
+        return slug ? 'https://www.linkedin.com/in/' + slug : u;
+      }
+
+      function mergeEnrichedProfiles(employees, profiles) {
+        if (!profiles || !profiles.length) return;
+        var byUrl = {};
+        for (var i = 0; i < profiles.length; i++) {
+          var p = profiles[i];
+          var u = normalizeLiUrlForMatch(p.linkedin_url || p.LinkedInURL || '');
+          if (u) byUrl[u] = p;
+        }
+        for (var j = 0; j < employees.length; j++) {
+          var emp = employees[j];
+          var u = normalizeLiUrlForMatch(emp.linkedin || '');
+          var p = byUrl[u];
+          if (p) {
+            emp.headline = p.headline || p.Headline || emp.headline;
+            emp.about = p.about || p.About || emp.about;
+            emp.experience = p.experience || p.Experience || emp.experience || [];
+            emp.skills = p.skills || p.Skills || emp.skills || [];
+            if (p.title || p.Title) emp.title = p.title || p.Title;
+            if (p.location || p.Location) emp.location = p.location || p.Location;
+            if (p.email || p.Email) emp.email = (p.email || p.Email || '').trim();
+            if (p.notes || p.Notes) emp.notes = (p.notes || p.Notes || '').trim();
+            emp.enrichedTitle = p.headline || p.Headline || p.title || p.Title;
+            var titleForTier = emp.enrichedTitle || emp.title || '';
+            var inferred = inferTeamAndSeniority(titleForTier);
+            emp.org = inferred.org;
+            emp.team = inferred.team;
+            emp.seniority = inferred.seniority;
+          }
+        }
+      }
+
+      function filterEmployeesBySearch(employees, q) {
+        if (!q || !String(q).trim()) return employees;
+        var lower = String(q).trim().toLowerCase();
+        return employees.filter(function (emp) {
+          var parts = [emp.location, emp.title, emp.headline, emp.about, emp.skills].filter(Boolean);
+          var searchable = parts.join(' ').toLowerCase();
+          if (emp.experience && emp.experience.length) {
+            for (var i = 0; i < emp.experience.length; i++) {
+              var ex = emp.experience[i];
+              searchable += ' ' + (ex.title || '') + ' ' + (ex.company || '').toLowerCase();
+            }
+          }
+          return searchable.indexOf(lower) !== -1;
+        });
+      }
+
+      function inferTeamAndSeniority(title) {
+        if (!window.TalentMapParser) return { org: 'other', team: 'other', seniority: 'individual contributor' };
+        var t = (title || '').trim();
+        var orgTeam = window.TalentMapParser.getOrgAndTeamFromTitle ? window.TalentMapParser.getOrgAndTeamFromTitle(t) : { org: 'other', team: 'other' };
+        var tier = window.TalentMapParser.inferTier(t);
+        var seniorityRaw = (window.TalentMapParser.tierLevelNames && window.TalentMapParser.tierLevelNames[tier]) || 'Individual contributor';
+        return { org: orgTeam.org, team: orgTeam.team, seniority: normalizeBucketKey(seniorityRaw) };
+      }
+
+      var GENERIC_COMPANY_NAMES = ['Enrichment in progress', 'Enriched from LinkedIn'];
+      function isGenericCompanyName(name) {
+        return !name || GENERIC_COMPANY_NAMES.indexOf(String(name).trim()) !== -1;
+      }
+      function applyMapFromProfiles(profiles, companyName) {
+        companyName = (companyName || 'Enriched from LinkedIn').trim();
+        var preserveDisplayName = isGenericCompanyName(companyName) && currentResult && currentResult.companyName && !isGenericCompanyName(currentResult.companyName);
+        var employeesFromProfiles = profiles.map(function (p) {
+          var title = (p.title || p.headline || '').trim();
+          var inferred = inferTeamAndSeniority(title);
+          return {
+            name: (p.name || '').trim() || 'Unknown',
+            title: title,
+            location: p.location || '',
+            linkedin: p.linkedin_url || '',
+            headline: p.headline,
+            about: p.about,
+            experience: p.experience || [],
+            skills: p.skills || [],
+            email: (p.email || p.Email || '').trim(),
+            notes: (p.notes || p.Notes || '').trim(),
+            org: inferred.org,
+            team: inferred.team,
+            seniority: inferred.seniority
+          };
+        });
+        currentResult = {
+          companyName: companyName,
+          totalEmployees: employeesFromProfiles.length,
+          employeesFlat: employeesFromProfiles,
+          locations: [],
+          departmentColors: window.TalentMapParser ? (window.TalentMapParser.departmentColors || {}) : {},
+          tierLevelNames: window.TalentMapParser ? (window.TalentMapParser.tierLevelNames || {}) : {}
+        };
+        landing.classList.add('hidden');
+        mapView.classList.add('visible');
+        var displayName = preserveDisplayName ? currentResult.companyName : (isGenericCompanyName(companyName) ? 'Talent Map' : companyName);
+        if (preserveDisplayName) currentResult.companyName = displayName;
+        mapTitle.textContent = displayName === 'Talent Map' ? 'Talent Map' : (displayName + ' Talent Map');
+        if (document.title !== undefined) document.title = displayName === 'Talent Map' ? 'Talent Map' : (displayName + ' Talent Map');
+        totalCount.textContent = currentResult.totalEmployees;
+        var byLocationMerged = mergeSmallLocationBuckets(groupByKey(currentResult.employeesFlat, 'location'));
+        var locCountMerged = Object.keys(byLocationMerged).filter(function (k) { return k !== '(blank)'; }).length;
+        var uniqueOrgs = {};
+        currentResult.employeesFlat.forEach(function (e) {
+          var orgKey = normalizeBucketKey((e.org || '').trim());
+          if (orgKey) uniqueOrgs[orgKey] = true;
+        });
+        if (orgCountEl) orgCountEl.textContent = Object.keys(uniqueOrgs).length;
+        if (locationCount) locationCount.textContent = locCountMerged;
+        var groupBySelect = document.getElementById('list-group-by');
+        if (groupBySelect) groupBySelect.value = 'org-then-team';
+        renderListByGroup(currentResult, groupBySelect ? groupBySelect.value : 'org-then-team', '');
+        buildDashboard(currentResult);
+        if (groupBySelect) groupBySelect.onchange = function () {
+          renderListByGroup(currentResult, groupBySelect.value, listSearchQuery);
+          var tabsEl = document.getElementById('view-tabs');
+          if (tabsEl) tabsEl.querySelectorAll('.view-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-group') === groupBySelect.value); });
+        };
+        var listSearchEl = document.getElementById('list-search');
+        if (listSearchEl) listSearchEl.oninput = listSearchEl.onkeyup = function () { listSearchQuery = (listSearchEl.value || '').trim(); renderListByGroup(currentResult, groupBySelect.value, listSearchQuery); };
+      }
+
+      function saveMapToBackendAndReplaceUrl(result, done) {
+        if (!result || !result.employeesFlat || !result.employeesFlat.length) { if (done) done('No data to save'); return; }
+        var statusEl = document.getElementById('enrich-status');
+        if (statusEl) statusEl.textContent = 'Saving…';
+        var profiles = result.employeesFlat.map(function (emp) {
+          return {
+            linkedin_url: emp.linkedin || '',
+            name: emp.name || '',
+            headline: emp.headline || '',
+            title: emp.title || emp.enrichedTitle || '',
+            location: emp.location || '',
+            about: emp.about || '',
+            experience: emp.experience || [],
+            skills: emp.skills || [],
+            email: emp.email || '',
+            notes: emp.notes || ''
+          };
+        });
+        var currentSlug = (new URLSearchParams(window.location.search)).get('map') || '';
+        var payload = { company_name: result.companyName || 'Enriched from LinkedIn', profiles: profiles, data_version: 2 };
+        if (currentSlug) payload.slug = currentSlug;
+        var base = window.location.origin || '';
+        fetch('/api/maps', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.json().then(function (data) {
+            if (!r.ok) {
+              var errMsg = (data && data.error) ? data.error : ('HTTP ' + r.status);
+              if (done) done(errMsg);
+              else if (statusEl) statusEl.textContent = 'Save failed: ' + errMsg;
+              return;
+            }
+            if (data && data.slug) {
+              var shareUrl = (data.url && String(data.url).indexOf('map=') !== -1) ? data.url : (base + '/?map=' + encodeURIComponent(data.slug));
+              var hadSlug = !!currentSlug;
+              if (window.history && window.history.replaceState && !enrichPollInterval) {
+                var u = new URL(window.location.href);
+                u.searchParams.set('map', data.slug);
+                u.searchParams.delete('enriched_batch');
+                window.history.replaceState({}, '', u.toString());
+              }
+              if (statusEl) statusEl.innerHTML = hadSlug ? 'Map updated. Refresh-safe. Share: <a href="' + shareUrl + '" target="_blank" rel="noopener">' + shareUrl + '</a>' : 'Saved. Share this link: <a href="' + shareUrl + '" target="_blank" rel="noopener">' + shareUrl + '</a>';
+              var banner = document.getElementById('refresh-data-banner');
+              if (banner) banner.classList.add('hidden');
+              if (done) done(null, data);
+            } else if (data && data.error) {
+              if (done) done(data.error);
+              else if (statusEl) statusEl.textContent = 'Save failed: ' + data.error;
+            } else {
+              if (done) done('Invalid response');
+              else if (statusEl) statusEl.textContent = 'Save failed: invalid response from server.';
+            }
+          });
+        }).catch(function (err) {
+          var msg = (err && err.message) ? err.message : 'Request failed';
+          if (statusEl) statusEl.textContent = 'Save failed: ' + msg;
+          if (done) done(msg);
+        });
+      }
+
+      // ?token= from extension: fetch inbox CSV and auto-generate map
+      (function applyUrlParams() {
+        var params = new URLSearchParams(window.location.search);
+        var token = params.get('token');
+        if (token) {
+          fetch('/api/inbox?token=' + encodeURIComponent(token))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.csv && csvPaste) {
+                csvPaste.value = data.csv;
+                if (generateBtn) setTimeout(function () { generateBtn.click(); }, 300);
+              }
+              if (window.history && window.history.replaceState) {
+                var u = new URL(window.location.href);
+                u.searchParams.delete('token');
+                u.searchParams.delete('project');
+                window.history.replaceState({}, '', u.toString());
+              }
+            })
+            .catch(function () {});
+        }
+        var mapSlug = params.get('map');
+        if (mapSlug) {
+          landing.classList.add('hidden');
+          mapView.classList.add('visible');
+          fetch('/api/maps/' + encodeURIComponent(mapSlug))
+            .then(function (r) {
+              if (!r.ok) return r.json().then(function (d) { throw new Error(d.error || r.statusText); });
+              return r.json();
+            })
+            .then(function (data) {
+              var profiles = (data && data.profiles) || [];
+              var dataVersion = (data && data.data_version != null) ? parseInt(data.data_version, 10) : 0;
+              if (profiles.length) {
+                applyMapFromProfiles(profiles, data.company_name);
+                if (mapSlug && (String(mapSlug).indexOf('enrich-') === 0 || (data.company_name === 'Enrichment in progress'))) {
+                  var rb = document.getElementById('resume-enrich-btn');
+                  if (rb) rb.style.display = 'inline-block';
+                  var pb = document.getElementById('pause-enrich-btn');
+                  if (pb) pb.style.display = 'inline-block';
+                } else {
+                  var rb = document.getElementById('resume-enrich-btn');
+                  if (rb) rb.style.display = 'none';
+                  var pb = document.getElementById('pause-enrich-btn');
+                  if (pb) pb.style.display = 'none';
+                }
+              } else {
+                var statusEl = document.getElementById('enrich-status');
+                if (statusEl) statusEl.textContent = 'This map has no profiles.';
+                if (mapSlug && String(mapSlug).indexOf('enrich-') === 0) {
+                  var rb = document.getElementById('resume-enrich-btn');
+                  if (rb) rb.style.display = 'inline-block';
+                  var pb = document.getElementById('pause-enrich-btn');
+                  if (pb) pb.style.display = 'inline-block';
+                } else {
+                  var rb = document.getElementById('resume-enrich-btn');
+                  if (rb) rb.style.display = 'none';
+                  var pb = document.getElementById('pause-enrich-btn');
+                  if (pb) pb.style.display = 'none';
+                }
+              }
+              var banner = document.getElementById('refresh-data-banner');
+              if (banner) {
+                if (dataVersion < 2) banner.classList.remove('hidden');
+                else banner.classList.add('hidden');
+              }
+            })
+            .catch(function (err) {
+              var statusEl = document.getElementById('enrich-status');
+              if (statusEl) statusEl.textContent = 'Could not load map: ' + (err.message || 'unknown error') + ' Configure a database (e.g. DATABASE_URL) so maps are saved.';
+            });
+        }
+        var enrichedBatchId = params.get('enriched_batch');
+        if (enrichedBatchId) {
+          fetch('/api/enriched-batch?batch_id=' + encodeURIComponent(enrichedBatchId))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              var profiles = (data && data.profiles) || [];
+              if (profiles.length && currentResult && currentResult.employeesFlat) {
+                mergeEnrichedProfiles(currentResult.employeesFlat, profiles);
+                var groupBySelect = document.getElementById('list-group-by');
+                var searchEl = document.getElementById('list-search');
+                renderListByGroup(currentResult, groupBySelect ? groupBySelect.value : 'org-then-team', searchEl ? searchEl.value : '');
+                saveMapToBackendAndReplaceUrl(currentResult);
+              } else if (profiles.length) {
+                applyMapFromProfiles(profiles, 'Enriched from LinkedIn');
+                saveMapToBackendAndReplaceUrl(currentResult);
+              }
+              if (window.history && window.history.replaceState && !profiles.length) {
+                var u = new URL(window.location.href);
+                u.searchParams.delete('enriched_batch');
+                window.history.replaceState({}, '', u.toString());
+              }
+            })
+            .catch(function () {});
+        }
+      })();
+
+      function readFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var el = document.getElementById('csv-paste');
+          var statusEl = document.getElementById('file-attached');
+          if (el) el.value = reader.result;
+          if (statusEl) statusEl.textContent = 'Attached: ' + file.name;
+        };
+        reader.onerror = function () {
+          var statusEl = document.getElementById('file-attached');
+          if (statusEl) statusEl.textContent = 'Failed to read file.';
+        };
+        reader.readAsText(file, 'utf8');
+      }
+
+      if (dropZone) {
+        dropZone.addEventListener('click', function () {
+          if (fileInput) fileInput.click();
+        });
+        dropZone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', function () {
+          dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('dragover');
+          var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) readFile(file);
+        });
+      }
+      if (fileInput) {
+        fileInput.addEventListener('change', function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (file) readFile(file);
+          fileInput.value = '';
+        });
+      }
+
+      function escapeHtml(s) {
+        if (s == null) return '';
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+      function normalizeLinkedInUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        var s = String(url).replace(/^["'\s<]+|["'\s>,.;:)\]]+$/g, '').trim();
+        if (!s) return '';
+        if (/linkedin\.com\/404/i.test(s)) return '';
+        var match = s.match(/linkedin\.com\/in\/([a-zA-Z0-9._%-]+)/i);
+        if (match && match[1]) return 'https://www.linkedin.com/in/' + match[1];
+        var inMatch = s.match(/\/in\/([a-zA-Z0-9._%-]+)/i);
+        if (inMatch && inMatch[1]) return 'https://www.linkedin.com/in/' + inMatch[1];
+        return '';
+      }
+
+      var currentResult = null;
+      function normalizeMetroLocation(locationStr) {
+        if (!locationStr || typeof locationStr !== 'string') return '';
+        var s = locationStr.replace(/\s+/g, ' ').trim();
+        if (!s) return '';
+        var lower = s.toLowerCase();
+        if (/london/i.test(lower) && !/ontario|canada/i.test(lower)) return 'London, United Kingdom';
+        if (/tokyo/i.test(lower) && /japan/i.test(lower)) return 'Tokyo, Japan';
+        if (/tokyo/i.test(lower)) return 'Tokyo, Japan';
+        if (/osaka|yokohama|nagoya/i.test(lower) && /japan/i.test(lower)) return 'Tokyo, Japan';
+        if (/san\s*francisco|sf\s*bay|(?:bay\s*area)|oakland|berkeley|sunnyvale|palo\s*alto|mountain\s*view|menlo\s*park/i.test(lower) || (/san\s*jose/i.test(lower) && /ca\s*$|california/i.test(lower))) return 'San Francisco Bay Area';
+        if (/new\s*york\s*city|nyc|manhattan|brooklyn|queens|bronx|staten\s*island|greater\s*new\s*york|(?:new\s*york)(?:\s*,\s*ny)?/i.test(lower)) return 'New York City Metropolitan Area';
+        if (/seattle|bellevue\s*,\s*wa|redmond\s*,\s*wa/i.test(lower)) return 'Seattle Metropolitan Area';
+        if (/boston|cambridge\s*,\s*ma/i.test(lower)) return 'Boston Metropolitan Area';
+        if (/(?:los\s*angeles|la\s*,\s*ca|santa\s*monica|pasadena)/i.test(lower)) return 'Los Angeles Metropolitan Area';
+        if (/dublin/i.test(lower) && /ireland|ie\b/i.test(lower)) return 'Dublin, Ireland';
+        if (/israel/i.test(lower) && !/palestine/i.test(lower)) return 'Israel';
+        if (/vancouver/i.test(lower) && /british\s*columbia|bc|canada/i.test(lower)) return 'Vancouver, British Columbia, Canada';
+        if (/santa\s*clara|milpitas|sunnyvale|cupertino|san\s*jose/i.test(lower) && /california|ca/i.test(lower)) return 'San Francisco Bay Area';
+        return s;
+      }
+      function normalizeBucketKey(val) {
+        return (window.TalentMapParser && window.TalentMapParser.normalizeBucketKey) ? window.TalentMapParser.normalizeBucketKey(val) : (val != null && typeof val === 'string' ? val.trim().toLowerCase().replace(/\s+/g, ' ') : '');
+      }
+      function formatBucketLabel(val) {
+        return (window.TalentMapParser && window.TalentMapParser.formatBucketLabelForDisplay) ? window.TalentMapParser.formatBucketLabelForDisplay(val) : (val != null ? String(val).trim() : '');
+      }
+      function groupByKey(employees, key) {
+        var groups = {};
+        for (var i = 0; i < employees.length; i++) {
+          var emp = employees[i];
+          var raw = emp[key];
+          var val;
+          if (raw != null && Array.isArray(raw)) val = '(blank)';
+          else if (raw != null && String(raw).trim() !== '') {
+            var s = String(raw).trim();
+            if (key === 'location') s = normalizeMetroLocation(s) || s;
+            val = normalizeBucketKey(s) || '(blank)';
+          } else val = '(blank)';
+          if (!groups[val]) groups[val] = [];
+          groups[val].push(emp);
+        }
+        return groups;
+      }
+      var SENIORITY_ORDER = ['Top Executive', 'C-Suite Leadership', 'Senior Directors', 'Directors & Heads', 'Senior Managers', 'Managers & Team Leads', 'Tech Leads & Principal ICs', 'Staff Engineers', 'Senior Engineers', 'Engineers', 'Individual contributor'];
+      var CHART_COLORS = ['#3fb950', '#58a6ff', '#a371f7', '#f0883e', '#f85149', '#79c0ff', '#d2a8ff', '#ffa657'];
+      var SMALL_BUCKET_THRESHOLD = 5;
+
+      function getMetroForSmallLocation(normalizedKey) {
+        if (!normalizedKey || normalizedKey === '(blank)') return null;
+        var k = normalizedKey.toLowerCase();
+        if (/japan|tokyo/i.test(k)) return normalizeBucketKey('Tokyo, Japan');
+        if (/united\s*kingdom|england|uk\b|scotland|wales|leamington|manchester|birmingham/i.test(k)) return normalizeBucketKey('London, United Kingdom');
+        if (/israel/i.test(k)) return normalizeBucketKey('Israel');
+        if (/ireland|dublin/i.test(k)) return normalizeBucketKey('Dublin, Ireland');
+        if (/santa\s*clara|milpitas|sunnyvale|san\s*jose|cupertino|mountain\s*view|palo\s*alto|california\s*bay|sf\s*bay/i.test(k)) return normalizeBucketKey('San Francisco Bay Area');
+        if (/los\s*angeles|la\s*,\s*ca|santa\s*monica|pasadena/i.test(k)) return normalizeBucketKey('Los Angeles Metropolitan Area');
+        if (/new\s*york|nyc|ny\b|manhattan|brooklyn/i.test(k)) return normalizeBucketKey('New York City Metropolitan Area');
+        if (/boston|massachusetts|ma\b|cambridge/i.test(k)) return normalizeBucketKey('Boston Metropolitan Area');
+        if (/seattle|washington\s*state|wa\b|redmond|bellevue/i.test(k)) return normalizeBucketKey('Seattle Metropolitan Area');
+        if (/british\s*columbia|vancouver/i.test(k)) return normalizeBucketKey('Vancouver, British Columbia, Canada');
+        return null;
+      }
+
+      function getCountryForSmallLocation(normalizedKey) {
+        if (!normalizedKey || normalizedKey === '(blank)') return null;
+        var k = normalizedKey.toLowerCase();
+        if (/united\s*states|usa\b|,\s*us\b|texas|california|florida|georgia\s*,\s*us|illinois|ohio|arizona|colorado|austin|denver|chicago|atlanta|dallas|houston|phoenix/i.test(k)) return normalizeBucketKey('United States');
+        if (/canada|ontario|british\s*columbia|alberta|quebec|toronto|montreal|calgary/i.test(k)) return normalizeBucketKey('Canada');
+        if (/united\s*kingdom|england|scotland|wales|,\s*uk\b/i.test(k)) return normalizeBucketKey('United Kingdom');
+        if (/germany|deutschland|,\s*de\b|berlin|munich|frankfurt/i.test(k)) return normalizeBucketKey('Germany');
+        if (/france|,\s*fr\b|paris|lyon|marseille/i.test(k)) return normalizeBucketKey('France');
+        if (/netherlands|,\s*nl\b|amsterdam|rotterdam/i.test(k)) return normalizeBucketKey('Netherlands');
+        if (/india|,\s*in\b|bangalore|mumbai|hyderabad|chennai/i.test(k)) return normalizeBucketKey('India');
+        if (/australia|,\s*au\b|sydney|melbourne/i.test(k)) return normalizeBucketKey('Australia');
+        if (/japan|,\s*jp\b/i.test(k)) return normalizeBucketKey('Japan');
+        if (/spain|,\s*es\b|madrid|barcelona/i.test(k)) return normalizeBucketKey('Spain');
+        if (/italy|,\s*it\b|milan|rome/i.test(k)) return normalizeBucketKey('Italy');
+        if (/switzerland|,\s*ch\b|zurich|geneva/i.test(k)) return normalizeBucketKey('Switzerland');
+        if (/singapore|,\s*sg\b/i.test(k)) return normalizeBucketKey('Singapore');
+        if (/china|,\s*cn\b|beijing|shanghai/i.test(k)) return normalizeBucketKey('China');
+        if (/brazil|,\s*br\b|sao\s*paulo/i.test(k)) return normalizeBucketKey('Brazil');
+        if (/mexico|,\s*mx\b/i.test(k)) return normalizeBucketKey('Mexico');
+        if (/ireland|,\s*ie\b/i.test(k)) return normalizeBucketKey('Ireland');
+        if (/israel|,\s*il\b/i.test(k)) return normalizeBucketKey('Israel');
+        if (/poland|,\s*pl\b|warsaw/i.test(k)) return normalizeBucketKey('Poland');
+        if (/sweden|,\s*se\b|stockholm/i.test(k)) return normalizeBucketKey('Sweden');
+        return null;
+      }
+
+      function mergeSmallLocationBuckets(groups, threshold) {
+        threshold = threshold != null ? threshold : SMALL_BUCKET_THRESHOLD;
+        var otherKey = normalizeBucketKey('other');
+        var out = {};
+        var keys = Object.keys(groups);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var list = groups[k];
+          var target = list.length < threshold ? (getMetroForSmallLocation(k) || getCountryForSmallLocation(k) || otherKey) : k;
+          if (!out[target]) out[target] = [];
+          for (var j = 0; j < list.length; j++) out[target].push(list[j]);
+        }
+        return out;
+      }
+
+      function mergeSmallBuckets(groups, threshold) {
+        threshold = threshold != null ? threshold : SMALL_BUCKET_THRESHOLD;
+        var otherKey = normalizeBucketKey('other');
+        var out = {};
+        var keys = Object.keys(groups);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var list = groups[k];
+          var target = list.length < threshold ? otherKey : k;
+          if (!out[target]) out[target] = [];
+          for (var j = 0; j < list.length; j++) out[target].push(list[j]);
+        }
+        return out;
+      }
+
+      function buildDashboard(result) {
+        if (!result || !result.employeesFlat || !result.employeesFlat.length) return;
+        var employees = result.employeesFlat;
+        var departmentColors = result.departmentColors || {};
+        var byOrg = mergeSmallBuckets(groupByKey(employees, 'org'));
+        var byTeam = mergeSmallBuckets(groupByKey(employees, 'team'));
+        var bySeniority = groupByKey(employees, 'seniority');
+        var byLocation = mergeSmallLocationBuckets(groupByKey(employees, 'location'));
+        var orgNames = Object.keys(byOrg).sort(function (a, b) { return byOrg[b].length - byOrg[a].length; });
+        var teamNames = Object.keys(byTeam).sort(function (a, b) { return byTeam[b].length - byTeam[a].length; });
+        var seniorityOrderNorm = SENIORITY_ORDER.map(function (s) { return normalizeBucketKey(s); });
+        var seniorityNames = Object.keys(bySeniority).sort(function (a, b) {
+          var ia = seniorityOrderNorm.indexOf(normalizeBucketKey(a));
+          var ib = seniorityOrderNorm.indexOf(normalizeBucketKey(b));
+          if (ia === -1) ia = 999;
+          if (ib === -1) ib = 999;
+          return ia - ib;
+        });
+        var locationNames = Object.keys(byLocation).sort(function (a, b) { return byLocation[b].length - byLocation[a].length; });
+        var maxOrg = Math.max.apply(null, orgNames.map(function (k) { return byOrg[k].length; })) || 1;
+        var maxSeniority = Math.max.apply(null, seniorityNames.map(function (k) { return bySeniority[k].length; })) || 1;
+        var maxLocation = Math.max.apply(null, locationNames.map(function (k) { return byLocation[k].length; })) || 1;
+        var locCount = locationNames.filter(function (k) { return k !== '(blank)'; }).length;
+
+        var dashEl = document.getElementById('talent-dashboard');
+        var tabsEl = document.getElementById('view-tabs');
+        if (!dashEl) return;
+        dashEl.classList.remove('hidden');
+        dashEl.innerHTML = '<div class="dashboard-title">Overview</div>' +
+          '<div class="insight-cards">' +
+          '<div class="insight-card"><div class="value">' + employees.length + '</div><div class="label">People</div></div>' +
+          '<div class="insight-card"><div class="value">' + orgNames.length + '</div><div class="label">Orgs / Verticals</div></div>' +
+          '<div class="insight-card"><div class="value">' + teamNames.length + '</div><div class="label">Teams</div></div>' +
+          '<div class="insight-card"><div class="value">' + locCount + '</div><div class="label">Locations</div></div>' +
+          '<div class="insight-card"><div class="value">' + seniorityNames.length + '</div><div class="label">Seniority levels</div></div>' +
+          '</div>' +
+          '<div class="dashboard-grid">' +
+          (function () {
+            var orgList = orgNames.slice(0, 12);
+            var bars = orgList.map(function (name, i) {
+              var n = byOrg[name].length;
+              var pct = Math.round((n / maxOrg) * 100);
+              var label = name === '(blank)' ? 'Unspecified' : formatBucketLabel(name);
+              var color = departmentColors[label] || departmentColors[name] || CHART_COLORS[i % CHART_COLORS.length];
+              return '<div class="chart-bar-wrap" role="button" tabindex="0" data-group="org-then-team" data-highlight="' + escapeHtml(name) + '"><span class="chart-bar-label" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div><span class="chart-bar-count">' + n + '</span></div>';
+            }).join('');
+            var legend = '<div class="chart-legend">Legend</div><div class="chart-legend-items">' + orgList.map(function (name, i) {
+              var label = name === '(blank)' ? 'Unspecified' : formatBucketLabel(name);
+              var color = departmentColors[label] || departmentColors[name] || CHART_COLORS[i % CHART_COLORS.length];
+              return '<span class="chart-legend-item"><span class="chart-legend-swatch" style="background:' + color + '"></span>' + escapeHtml(label) + '</span>';
+            }).join('') + '</div>';
+            return '<div class="chart-section"><h3>Org / vertical</h3><div class="chart-bars">' + bars + '</div>' + legend + '</div>';
+          })() +
+          (function () {
+            var senList = seniorityNames.slice(0, 12);
+            var bars = senList.map(function (name, i) {
+              var n = bySeniority[name].length;
+              var pct = Math.round((n / maxSeniority) * 100);
+              var color = CHART_COLORS[i % CHART_COLORS.length];
+              var label = name === '(blank)' ? 'Unspecified' : formatBucketLabel(name);
+              return '<div class="chart-bar-wrap" role="button" tabindex="0" data-group="seniority" data-highlight="' + escapeHtml(name) + '"><span class="chart-bar-label" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div><span class="chart-bar-count">' + n + '</span></div>';
+            }).join('');
+            var legend = '<div class="chart-legend">Legend</div><div class="chart-legend-items">' + senList.map(function (name, i) {
+              var color = CHART_COLORS[i % CHART_COLORS.length];
+              var label = name === '(blank)' ? 'Unspecified' : formatBucketLabel(name);
+              return '<span class="chart-legend-item"><span class="chart-legend-swatch" style="background:' + color + '"></span>' + escapeHtml(label) + '</span>';
+            }).join('') + '</div>';
+            return '<div class="chart-section"><h3>Seniority</h3><div class="chart-bars">' + bars + '</div>' + legend + '</div>';
+          })() +
+          (function () {
+            var locList = locationNames.slice(0, 14);
+            var bars = locList.map(function (name, i) {
+              var n = byLocation[name].length;
+              var pct = Math.round((n / maxLocation) * 100);
+              var color = CHART_COLORS[(i + 2) % CHART_COLORS.length];
+              var label = name === '(blank)' ? 'Unknown' : formatBucketLabel(name);
+              return '<div class="chart-bar-wrap" role="button" tabindex="0" data-group="location" data-highlight="' + escapeHtml(name) + '"><span class="chart-bar-label" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div><span class="chart-bar-count">' + n + '</span></div>';
+            }).join('');
+            var legend = '<div class="chart-legend">Legend</div><div class="chart-legend-items">' + locList.map(function (name, i) {
+              var color = CHART_COLORS[(i + 2) % CHART_COLORS.length];
+              var label = name === '(blank)' ? 'Unknown' : formatBucketLabel(name);
+              return '<span class="chart-legend-item"><span class="chart-legend-swatch" style="background:' + color + '"></span>' + escapeHtml(label) + '</span>';
+            }).join('') + '</div>';
+            return '<div class="chart-section"><h3>Location</h3><div class="chart-bars">' + bars + '</div>' + legend + '</div>';
+          })() +
+          '</div>';
+        dashEl.querySelectorAll('.chart-bar-wrap[role="button"]').forEach(function (row) {
+          row.addEventListener('click', function () {
+            var group = row.getAttribute('data-group');
+            var groupBySelect = document.getElementById('list-group-by');
+            if (groupBySelect) {
+              groupBySelect.value = group;
+              if (currentResult) renderListByGroup(currentResult, group, listSearchQuery);
+            }
+            var contentEl = document.getElementById('list-view-content');
+            if (contentEl) contentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        if (tabsEl) {
+          tabsEl.classList.remove('hidden');
+          tabsEl.innerHTML = '';
+          var tabs = [
+            { value: 'org-then-team', label: 'Org & teams' },
+            { value: 'reporting-tree', label: 'Reporting tree' },
+            { value: 'seniority', label: 'Seniority' },
+            { value: 'location', label: 'Locations' },
+            { value: 'skills', label: 'Skills' },
+            { value: 'title', label: 'Title' },
+            { value: 'org', label: 'Org only' },
+            { value: 'team', label: 'Team only' }
+          ];
+          tabs.forEach(function (t) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'view-tab';
+            btn.textContent = t.label;
+            btn.setAttribute('data-group', t.value);
+            tabsEl.appendChild(btn);
+            btn.addEventListener('click', function () {
+              tabsEl.querySelectorAll('.view-tab').forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              var groupBySelect = document.getElementById('list-group-by');
+              if (groupBySelect) {
+                groupBySelect.value = t.value;
+                if (currentResult) renderListByGroup(currentResult, t.value, listSearchQuery);
+              }
+            });
+          });
+          var groupBySelect = document.getElementById('list-group-by');
+          var currentGroup = groupBySelect ? groupBySelect.value : 'org-then-team';
+          tabsEl.querySelectorAll('.view-tab').forEach(function (b) {
+            if (b.getAttribute('data-group') === currentGroup) b.classList.add('active');
+          });
+        }
+      }
+
+      function dedupeRedundantText(text) {
+        if (!text || !String(text).trim()) return '';
+        var s = String(text).trim();
+        // Normalize: break "word.NextSentence" into separate parts (period + capital = sentence boundary)
+        s = s.replace(/([.!?])\s*(?=[A-Z])/g, '$1\n');
+        var parts = s.split(/\n+|\.\s+|\bullet\s*|\u2022\s*|-\s+/).map(function (p) { return p.replace(/\s+/g, ' ').replace(/\.+$/, '').trim(); }).filter(Boolean);
+        // Merge single-word fragments into the next part only when next part starts with that word (e.g. "Experienced" + "Software Development Lead..." -> one phrase)
+        var merged = [];
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          var next = parts[i + 1];
+          if (/^\S+$/.test(p) && p.length < 30 && next && next.toLowerCase().indexOf(p.toLowerCase() + ' ') === 0) {
+            merged.push(p + ' ' + next);
+            i++;
+          } else {
+            merged.push(p);
+          }
+        }
+        var seen = {};
+        var out = [];
+        for (var j = 0; j < merged.length; j++) {
+          var normalized = merged[j].toLowerCase().replace(/\s+/g, ' ').trim();
+          if (normalized.length < 4) continue;
+          if (seen[normalized]) continue;
+          seen[normalized] = true;
+          out.push(merged[j]);
+        }
+        return out.join('. ').replace(/\.\s*\./g, '.');
+      }
+      function textToBulletHtml(text) {
+        if (!text || !String(text).trim()) return '';
+        var cleaned = dedupeRedundantText(text);
+        var parts = cleaned.split(/\n+|\s*\.\s+/).map(function (p) { return p.replace(/\s+/g, ' ').trim(); }).filter(function (p) { return p.length > 3; });
+        if (parts.length === 0) return escapeHtml(cleaned);
+        if (parts.length === 1) return escapeHtml(parts[0]);
+        return '<ul class="expand-card-bullets">' + parts.map(function (p) { return '<li>' + escapeHtml(p) + '</li>'; }).join('') + '</ul>';
+      }
+      function openExpandCard(emp) {
+        var overlay = document.getElementById('expand-card-overlay');
+        var titleEl = document.getElementById('expand-card-title');
+        var bodyEl = document.getElementById('expand-card-body');
+        if (!overlay || !titleEl || !bodyEl) return;
+        titleEl.textContent = emp.name || 'Profile';
+        var linkedinUrl = normalizeLinkedInUrl(emp.linkedin);
+        var titleText = (emp.enrichedTitle || emp.headline || emp.title || '').trim();
+        var locText = normalizeMetroLocation((emp.location || '').trim()) || (emp.location || '').trim();
+        var aboutFull = (emp.about || '').trim();
+        var experience = emp.experience || [];
+        var skillsList = (emp.skills && Array.isArray(emp.skills)) ? emp.skills : [];
+        var email = (emp.email || '').trim();
+        var notes = (emp.notes || '').trim();
+        var parts = [];
+        if (titleText) parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Title</div><div class="expand-card-section-content">' + escapeHtml(titleText) + '</div></div>');
+        if (locText) parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Location</div><div class="expand-card-section-content">' + escapeHtml(locText) + '</div></div>');
+        if (linkedinUrl) parts.push('<div class="expand-card-section"><div class="expand-card-section-title">LinkedIn</div><div class="expand-card-section-content"><a href="' + escapeHtml(linkedinUrl) + '" target="_blank" rel="noopener">' + escapeHtml(linkedinUrl) + '</a></div></div>');
+        if (aboutFull) {
+          var aboutBullets = textToBulletHtml(aboutFull);
+          parts.push('<div class="expand-card-section"><div class="expand-card-section-title">About</div><div class="expand-card-section-content">' + aboutBullets + '</div></div>');
+        }
+        if (experience.length > 0) {
+          var expHtml = '';
+          for (var ex = 0; ex < experience.length; ex++) {
+            var item = experience[ex];
+            var t = (item.title || item.Title || '').trim();
+            var c = (item.company || item.Company || '').trim();
+            var d = (item.duration || item.Duration || '').trim();
+            var desc = (item.description || item.Description || '').trim();
+            expHtml += '<div class="expand-card-experience-block">';
+            expHtml += '<div class="emp-experience-item">' + (t ? '<strong>' + escapeHtml(t) + '</strong>' : '') + (c ? ' at ' + escapeHtml(c) : '') + (d ? ' · ' + escapeHtml(d) : '') + '</div>';
+            if (desc) {
+              var descBullets = textToBulletHtml(desc);
+              expHtml += '<div class="expand-card-experience-desc">' + descBullets + '</div>';
+            }
+            expHtml += '</div>';
+          }
+          parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Experience</div><div class="expand-card-section-content">' + expHtml + '</div></div>');
+        }
+        if (skillsList.length > 0) parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Skills</div><div class="expand-card-section-content">' + skillsList.map(function (s) { return '<span class="emp-skill-tag">' + escapeHtml(String(s).trim()) + '</span>'; }).join(' ') + '</div></div>');
+        if (email) parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Email</div><div class="expand-card-section-content"><a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></div></div>');
+        if (notes) {
+          var notesBullets = textToBulletHtml(notes);
+          parts.push('<div class="expand-card-section"><div class="expand-card-section-title">Notes</div><div class="expand-card-section-content">' + notesBullets + '</div></div>');
+        }
+        bodyEl.innerHTML = parts.length ? parts.join('') : '<div class="expand-card-section-content">No additional details.</div>';
+        overlay.classList.add('visible');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+      function closeExpandCard() {
+        var overlay = document.getElementById('expand-card-overlay');
+        if (overlay) { overlay.classList.remove('visible'); overlay.setAttribute('aria-hidden', 'true'); }
+      }
+      (function bindExpandCardModal() {
+        var overlay = document.getElementById('expand-card-overlay');
+        if (!overlay) return;
+        var closeBtn = overlay.querySelector('.expand-card-close');
+        if (closeBtn) closeBtn.addEventListener('click', closeExpandCard);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) closeExpandCard(); });
+        overlay.querySelector('.expand-card-modal').addEventListener('click', function (e) { e.stopPropagation(); });
+      })();
+
+      (function bindEditTitle() {
+        var mapTitleEl = document.getElementById('map-title');
+        var editInput = document.getElementById('edit-title-input');
+        var editBtn = document.getElementById('edit-title-btn');
+        if (!mapTitleEl || !editInput || !editBtn) return;
+        function commitTitle() {
+          var raw = (editInput.value || '').trim();
+          var displayName = raw || 'Talent Map';
+          if (currentResult) currentResult.companyName = displayName;
+          mapTitleEl.textContent = displayName === 'Talent Map' ? 'Talent Map' : (displayName + ' Talent Map');
+          if (typeof document.title !== 'undefined') document.title = mapTitleEl.textContent;
+          editInput.classList.remove('visible');
+          editInput.value = '';
+          mapTitleEl.style.display = '';
+          var currentSlug = (new URLSearchParams(window.location.search)).get('map') || '';
+          if (currentSlug && currentResult && currentResult.employeesFlat && currentResult.employeesFlat.length && typeof saveMapToBackendAndReplaceUrl === 'function') {
+            saveMapToBackendAndReplaceUrl(currentResult, function (err) {
+              if (err) return;
+              var statusEl = document.getElementById('enrich-status');
+              if (statusEl) statusEl.textContent = 'Title saved.';
+            });
+          }
+        }
+        editBtn.addEventListener('click', function () {
+          var current = (mapTitleEl.textContent || '').trim();
+          var base = current.replace(/\s*Talent\s+Map\s*$/i, '').trim();
+          editInput.value = base || '';
+          editInput.classList.add('visible');
+          mapTitleEl.style.display = 'none';
+          editInput.focus();
+        });
+        editInput.addEventListener('blur', commitTitle);
+        editInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commitTitle(); } });
+      })();
+
+      function renderEmployeeCard(emp, body) {
+        var empCard = document.createElement('div');
+        empCard.className = 'employee-card';
+        var linkedinUrl = normalizeLinkedInUrl(emp.linkedin);
+        var namePart = linkedinUrl
+          ? '<a href="' + escapeHtml(linkedinUrl) + '" target="_blank" rel="noopener">' + escapeHtml(emp.name) + '</a>'
+          : escapeHtml(emp.name);
+        var titleText = emp.enrichedTitle || emp.headline || emp.title || '';
+        var locText = (normalizeMetroLocation((emp.location || '').trim()) || (emp.location || '').trim());
+        var aboutFull = (emp.about || '').trim();
+        var experience = emp.experience || [];
+        var skillsList = (emp.skills && Array.isArray(emp.skills)) ? emp.skills : [];
+        var skillsSnippet = skillsList.slice(0, 8).map(function (s) { return escapeHtml(String(s).trim()); }).filter(Boolean).join(', ');
+        if (skillsList.length > 8) skillsSnippet += ' …';
+        var hasDetails = experience.length > 0 || skillsList.length > 0;
+        var hasExpandContent = hasDetails || aboutFull.length > 0 || (emp.email && String(emp.email).trim()) || (emp.notes && String(emp.notes).trim());
+        var detailsHtml = '';
+        if (hasDetails) {
+          detailsHtml += '<div class="emp-details-toggle" role="button" tabindex="0">Details</div>';
+          detailsHtml += '<div class="emp-details">';
+          if (skillsList.length > 0) {
+            detailsHtml += '<div class="emp-skills"><div class="emp-experience-title">Skills</div><div class="emp-skills-list">' + skillsList.map(function (s) { return '<span class="emp-skill-tag">' + escapeHtml(String(s).trim()) + '</span>'; }).join('') + '</div></div>';
+          }
+          if (experience.length > 0) {
+            detailsHtml += '<div class="emp-experience"><div class="emp-experience-title">Experience</div>';
+            for (var ex = 0; ex < experience.length; ex++) {
+              var item = experience[ex];
+              var t = (item.title || item.Title || '').trim();
+              var c = (item.company || item.Company || '').trim();
+              var d = (item.duration || item.Duration || '').trim();
+              var desc = (item.description || item.Description || '').trim();
+              var line = (t ? '<strong>' + escapeHtml(t) + '</strong>' : '') + (c ? ' at ' + escapeHtml(c) : '') + (d ? ' · ' + escapeHtml(d) : '');
+              detailsHtml += '<div class="emp-experience-item">' + line + '</div>';
+              if (desc) detailsHtml += '<div class="emp-experience-desc">' + escapeHtml(desc) + '</div>';
+            }
+            detailsHtml += '</div>';
+          }
+          detailsHtml += '</div>';
+        }
+        if (hasExpandContent) detailsHtml += '<button type="button" class="emp-expand-btn">Expand card</button>';
+        empCard.innerHTML = '<div class="emp-name">' + namePart + '</div><div class="emp-title">' + escapeHtml(titleText) + '</div><div class="emp-location">' + escapeHtml(locText) + '</div>' + (skillsSnippet ? '<div class="emp-skills-snippet">' + skillsSnippet + '</div>' : '') + detailsHtml;
+        if (hasDetails) {
+          var toggle = empCard.querySelector('.emp-details-toggle');
+          if (toggle) toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            empCard.classList.toggle('expanded');
+            toggle.textContent = empCard.classList.contains('expanded') ? 'Less' : 'Details';
+          });
+        }
+        var expandBtn = empCard.querySelector('.emp-expand-btn');
+        if (expandBtn) expandBtn.addEventListener('click', function () { openExpandCard(emp); });
+        body.appendChild(empCard);
+      }
+
+      function renderListByGroup(result, groupBy, searchQuery) {
+        if (!result || !result.employeesFlat) return;
+        var employees = filterEmployeesBySearch(result.employeesFlat, searchQuery || listSearchQuery);
+        var contentEl = document.getElementById('list-view-content');
+        contentEl.innerHTML = '';
+        var departmentColors = result.departmentColors || {};
+        var tierLevelNames = result.tierLevelNames || {};
+
+        if (groupBy === 'skills') {
+          var bySkill = {};
+          employees.forEach(function (emp) {
+            var sk = (emp.skills && Array.isArray(emp.skills)) ? emp.skills : [];
+            if (sk.length === 0) {
+              var v = '(no skills)';
+              if (!bySkill[v]) bySkill[v] = [];
+              bySkill[v].push(emp);
+            } else {
+              sk.forEach(function (skill) {
+                var raw = (skill && String(skill).trim()) || '';
+                var s = raw ? normalizeBucketKey(raw) : '(blank)';
+                if (!bySkill[s]) bySkill[s] = [];
+                bySkill[s].push(emp);
+              });
+            }
+          });
+          var skillNames = Object.keys(bySkill).sort(function (a, b) {
+            if (a === '(no skills)') return 1;
+            if (b === '(no skills)') return -1;
+            return bySkill[b].length - bySkill[a].length;
+          });
+          skillNames.forEach(function (skillName) {
+            var list = bySkill[skillName];
+            var displayName = skillName === '(no skills)' ? '(no skills)' : skillName === '(blank)' ? 'Unspecified' : formatBucketLabel(skillName);
+            var card = document.createElement('div');
+            card.className = 'dept-card collapsed';
+            card.style.setProperty('--dept-color', departmentColors[displayName] || departmentColors[skillName] || '#8b949e');
+            var header = document.createElement('div');
+            header.className = 'dept-header';
+            header.innerHTML = '<span class="dept-name">' + escapeHtml(displayName) + '</span><span class="dept-count">' + list.length + ' employees</span>';
+            var body = document.createElement('div');
+            body.className = 'dept-body';
+            list.forEach(function (emp) { renderEmployeeCard(emp, body); });
+            header.addEventListener('click', function () { card.classList.toggle('collapsed'); });
+            card.appendChild(header);
+            card.appendChild(body);
+            contentEl.appendChild(card);
+          });
+          return;
+        }
+        if (groupBy === 'reporting-tree') {
+          var byOrg = mergeSmallBuckets(groupByKey(employees, 'org'));
+          var orgNames = Object.keys(byOrg).sort(function (a, b) { return byOrg[b].length - byOrg[a].length; });
+          var seniorityOrderNorm = SENIORITY_ORDER.map(function (s) { return normalizeBucketKey(s); });
+          function sortSeniorityKeys(keys) {
+            return keys.sort(function (a, b) {
+              var ia = seniorityOrderNorm.indexOf(normalizeBucketKey(a));
+              var ib = seniorityOrderNorm.indexOf(normalizeBucketKey(b));
+              if (ia === -1) ia = 999;
+              if (ib === -1) ib = 999;
+              return ia - ib;
+            });
+          }
+          var treeWrap = document.createElement('div');
+          treeWrap.className = 'reporting-tree';
+          orgNames.forEach(function (orgName) {
+            var orgEmployees = byOrg[orgName];
+            var bySeniority = groupByKey(orgEmployees, 'seniority');
+            var seniorityNames = sortSeniorityKeys(Object.keys(bySeniority));
+            var orgDisplay = orgName === '(blank)' ? 'Unspecified org' : formatBucketLabel(orgName);
+            var orgNode = document.createElement('div');
+            orgNode.className = 'tree-node tree-level-0 expanded';
+            orgNode.style.setProperty('--dept-color', departmentColors[orgDisplay] || departmentColors[orgName] || '#8b949e');
+            var orgHeader = document.createElement('div');
+            orgHeader.className = 'tree-node-header';
+            orgHeader.innerHTML = '<span class="tree-toggle" aria-hidden="true"></span><span class="tree-label">' + escapeHtml(orgDisplay) + '</span><span class="tree-count">' + orgEmployees.length + ' people</span>';
+            var orgChildren = document.createElement('div');
+            orgChildren.className = 'tree-node-children';
+            seniorityNames.forEach(function (senName) {
+              var senList = bySeniority[senName];
+              var senDisplay = senName === '(blank)' ? 'Unspecified' : formatBucketLabel(senName);
+              var senNode = document.createElement('div');
+              senNode.className = 'tree-node tree-level-1 collapsed';
+              var senHeader = document.createElement('div');
+              senHeader.className = 'tree-node-header';
+              senHeader.innerHTML = '<span class="tree-toggle" aria-hidden="true"></span><span class="tree-label">' + escapeHtml(senDisplay) + '</span><span class="tree-count">' + senList.length + '</span>';
+              var senChildren = document.createElement('div');
+              senChildren.className = 'tree-node-children';
+              var byTeam = mergeSmallBuckets(groupByKey(senList, 'team'));
+              var teamNames = Object.keys(byTeam).sort(function (a, b) { return byTeam[b].length - byTeam[a].length; });
+              teamNames.forEach(function (teamName) {
+                var teamList = byTeam[teamName];
+                var teamDisplay = teamName === '(blank)' ? 'Unspecified team' : formatBucketLabel(teamName);
+                var teamNode = document.createElement('div');
+                teamNode.className = 'tree-node tree-level-2 collapsed';
+                var teamHeader = document.createElement('div');
+                teamHeader.className = 'tree-node-header';
+                teamHeader.innerHTML = '<span class="tree-toggle" aria-hidden="true"></span><span class="tree-label">' + escapeHtml(teamDisplay) + '</span><span class="tree-count">' + teamList.length + '</span>';
+                var teamChildren = document.createElement('div');
+                teamChildren.className = 'tree-node-children';
+                teamList.forEach(function (emp) {
+                  var empNode = document.createElement('div');
+                  empNode.className = 'tree-node tree-level-3';
+                  var empHeader = document.createElement('div');
+                  empHeader.className = 'tree-node-header tree-leaf';
+                  var linkedinUrl = normalizeLinkedInUrl(emp.linkedin);
+                  var namePart = linkedinUrl ? '<a href="' + escapeHtml(linkedinUrl) + '" target="_blank" rel="noopener">' + escapeHtml(emp.name) + '</a>' : escapeHtml(emp.name);
+                  var titleText = emp.enrichedTitle || emp.headline || emp.title || '';
+                  empHeader.innerHTML = '<span class="tree-toggle"></span><span class="tree-label">' + namePart + ' · ' + escapeHtml(titleText) + (emp.location ? ' · ' + escapeHtml(normalizeMetroLocation((emp.location || '').trim()) || emp.location) : '') + '</span>';
+                  empNode.appendChild(empHeader);
+                  teamChildren.appendChild(empNode);
+                });
+                teamNode.appendChild(teamHeader);
+                teamNode.appendChild(teamChildren);
+                teamHeader.addEventListener('click', function () { teamNode.classList.toggle('expanded'); });
+                senChildren.appendChild(teamNode);
+              });
+              senNode.appendChild(senHeader);
+              senNode.appendChild(senChildren);
+              senHeader.addEventListener('click', function () { senNode.classList.toggle('expanded'); });
+              orgChildren.appendChild(senNode);
+            });
+            orgNode.appendChild(orgHeader);
+            orgNode.appendChild(orgChildren);
+            orgHeader.addEventListener('click', function () { orgNode.classList.toggle('expanded'); });
+            treeWrap.appendChild(orgNode);
+          });
+          contentEl.appendChild(treeWrap);
+          return;
+        }
+        if (groupBy === 'org-then-team') {
+          var byOrg = mergeSmallBuckets(groupByKey(employees, 'org'));
+          var orgNames = Object.keys(byOrg).sort(function (a, b) { return byOrg[b].length - byOrg[a].length; });
+          orgNames.forEach(function (orgName) {
+            var orgEmployees = byOrg[orgName];
+            var byTeam = mergeSmallBuckets(groupByKey(orgEmployees, 'team'));
+            var teamNames = Object.keys(byTeam).sort(function (a, b) { return byTeam[b].length - byTeam[a].length; });
+            var orgDisplay = orgName === '(blank)' ? 'Unspecified' : formatBucketLabel(orgName);
+            var orgCard = document.createElement('div');
+            orgCard.className = 'dept-card org-tier collapsed';
+            orgCard.style.setProperty('--dept-color', departmentColors[orgDisplay] || departmentColors[orgName] || (teamNames[0] ? departmentColors[formatBucketLabel(teamNames[0])] : null) || '#8b949e');
+            var orgHeader = document.createElement('div');
+            orgHeader.className = 'dept-header org-header';
+            orgHeader.innerHTML = '<span class="dept-name">' + escapeHtml(orgDisplay) + '</span><span class="dept-count">' + orgEmployees.length + ' employees</span>';
+            var orgBody = document.createElement('div');
+            orgBody.className = 'dept-body';
+            teamNames.forEach(function (teamName) {
+              var teamList = byTeam[teamName];
+              var teamDisplay = teamName === '(blank)' ? 'Unspecified' : formatBucketLabel(teamName);
+              var teamSection = document.createElement('div');
+              teamSection.className = 'team-subsection';
+              var teamHeader = document.createElement('div');
+              teamHeader.className = 'dept-header team-header';
+              teamHeader.innerHTML = '<span class="dept-name">' + escapeHtml(teamDisplay) + '</span><span class="dept-count">' + teamList.length + '</span>';
+              var teamBody = document.createElement('div');
+              teamBody.className = 'dept-body';
+              teamList.forEach(function (emp) { renderEmployeeCard(emp, teamBody); });
+              teamSection.appendChild(teamHeader);
+              teamSection.appendChild(teamBody);
+              orgBody.appendChild(teamSection);
+            });
+            orgHeader.addEventListener('click', function () { orgCard.classList.toggle('collapsed'); });
+            orgCard.appendChild(orgHeader);
+            orgCard.appendChild(orgBody);
+            contentEl.appendChild(orgCard);
+          });
+          return;
+        }
+
+        if (groupBy === 'location') {
+          var byLocation = mergeSmallLocationBuckets(groupByKey(employees, 'location'));
+          var locNames = Object.keys(byLocation).filter(function (k) { return k !== '(blank)'; }).sort(function (a, b) { return byLocation[b].length - byLocation[a].length; });
+          var blankKey = '(blank)';
+          if (byLocation[blankKey] && byLocation[blankKey].length) locNames.push(blankKey);
+          locNames.forEach(function (locKey) {
+            var locEmployees = byLocation[locKey];
+            var locDisplay = locKey === blankKey ? 'Unknown location' : formatBucketLabel(locKey);
+            var locSection = document.createElement('div');
+            locSection.className = 'location-section';
+            var locHeader = document.createElement('div');
+            locHeader.className = 'location-section-header';
+            locHeader.textContent = locDisplay + ' — ' + locEmployees.length + ' people';
+            var locBody = document.createElement('div');
+            locBody.className = 'location-section-body';
+            var byOrg = mergeSmallBuckets(groupByKey(locEmployees, 'org'));
+            var orgNamesLoc = Object.keys(byOrg).sort(function (a, b) { return byOrg[b].length - byOrg[a].length; });
+            orgNamesLoc.forEach(function (orgName) {
+              var orgEmployees = byOrg[orgName];
+              var byTeam = mergeSmallBuckets(groupByKey(orgEmployees, 'team'));
+              var teamNamesLoc = Object.keys(byTeam).sort(function (a, b) { return byTeam[b].length - byTeam[a].length; });
+              var orgDisplay = orgName === '(blank)' ? 'Unspecified' : formatBucketLabel(orgName);
+              var orgCard = document.createElement('div');
+              orgCard.className = 'dept-card org-tier collapsed';
+              orgCard.style.setProperty('--dept-color', departmentColors[orgDisplay] || departmentColors[orgName] || (teamNamesLoc[0] ? departmentColors[formatBucketLabel(teamNamesLoc[0])] : null) || '#8b949e');
+              var orgHeader = document.createElement('div');
+              orgHeader.className = 'dept-header org-header';
+              orgHeader.innerHTML = '<span class="dept-name">' + escapeHtml(orgDisplay) + '</span><span class="dept-count">' + orgEmployees.length + ' employees</span>';
+              var orgBody = document.createElement('div');
+              orgBody.className = 'dept-body';
+              teamNamesLoc.forEach(function (teamName) {
+                var teamList = byTeam[teamName];
+                var teamDisplay = teamName === '(blank)' ? 'Unspecified' : formatBucketLabel(teamName);
+                var teamSection = document.createElement('div');
+                teamSection.className = 'team-subsection';
+                var teamHeader = document.createElement('div');
+                teamHeader.className = 'dept-header team-header';
+                teamHeader.innerHTML = '<span class="dept-name">' + escapeHtml(teamDisplay) + '</span><span class="dept-count">' + teamList.length + '</span>';
+                var teamBody = document.createElement('div');
+                teamBody.className = 'dept-body';
+                teamList.forEach(function (emp) { renderEmployeeCard(emp, teamBody); });
+                teamSection.appendChild(teamHeader);
+                teamSection.appendChild(teamBody);
+                orgBody.appendChild(teamSection);
+              });
+              orgHeader.addEventListener('click', function () { orgCard.classList.toggle('collapsed'); });
+              orgCard.appendChild(orgHeader);
+              orgCard.appendChild(orgBody);
+              locBody.appendChild(orgCard);
+            });
+            locSection.appendChild(locHeader);
+            locSection.appendChild(locBody);
+            contentEl.appendChild(locSection);
+          });
+          return;
+        }
+
+        if (groupBy === 'team') {
+          var byTeam = mergeSmallBuckets(groupByKey(employees, 'team'));
+          var teamNamesList = Object.keys(byTeam).sort(function (a, b) { return byTeam[b].length - byTeam[a].length; });
+          var seniorityOrderNorm = SENIORITY_ORDER.map(function (s) { return normalizeBucketKey(s); });
+          function sortSeniorityKeys(keys) {
+            return keys.sort(function (a, b) {
+              var ia = seniorityOrderNorm.indexOf(normalizeBucketKey(a));
+              var ib = seniorityOrderNorm.indexOf(normalizeBucketKey(b));
+              if (ia === -1) ia = 999;
+              if (ib === -1) ib = 999;
+              return ia - ib;
+            });
+          }
+          teamNamesList.forEach(function (teamName) {
+            var teamEmployees = byTeam[teamName];
+            var bySeniority = groupByKey(teamEmployees, 'seniority');
+            var senNames = sortSeniorityKeys(Object.keys(bySeniority));
+            var teamDisplay = teamName === '(blank)' ? 'Unspecified' : formatBucketLabel(teamName);
+            var teamCard = document.createElement('div');
+            teamCard.className = 'dept-card org-tier collapsed';
+            teamCard.style.setProperty('--dept-color', departmentColors[teamDisplay] || departmentColors[teamName] || '#8b949e');
+            var teamHeader = document.createElement('div');
+            teamHeader.className = 'dept-header org-header';
+            teamHeader.innerHTML = '<span class="dept-name">' + escapeHtml(teamDisplay) + '</span><span class="dept-count">' + teamEmployees.length + ' employees</span>';
+            var teamBody = document.createElement('div');
+            teamBody.className = 'dept-body';
+            senNames.forEach(function (senName) {
+              var senList = bySeniority[senName];
+              var senDisplay = senName === '(blank)' ? 'Unspecified' : formatBucketLabel(senName);
+              var senSection = document.createElement('div');
+              senSection.className = 'team-subsection';
+              var senHeader = document.createElement('div');
+              senHeader.className = 'dept-header team-header';
+              senHeader.innerHTML = '<span class="dept-name">' + escapeHtml(senDisplay) + '</span><span class="dept-count">' + senList.length + '</span>';
+              var senBody = document.createElement('div');
+              senBody.className = 'dept-body';
+              senList.forEach(function (emp) { renderEmployeeCard(emp, senBody); });
+              senSection.appendChild(senHeader);
+              senSection.appendChild(senBody);
+              teamBody.appendChild(senSection);
+            });
+            teamHeader.addEventListener('click', function () { teamCard.classList.toggle('collapsed'); });
+            teamCard.appendChild(teamHeader);
+            teamCard.appendChild(teamBody);
+            contentEl.appendChild(teamCard);
+          });
+          return;
+        }
+
+        var groups = groupByKey(employees, groupBy);
+        var groupNames = Object.keys(groups);
+        if (groupBy === 'seniority') {
+          var orderNorm = SENIORITY_ORDER.map(function (s) { return normalizeBucketKey(s); });
+          groupNames.sort(function (a, b) {
+            var ia = orderNorm.indexOf(normalizeBucketKey(a));
+            var ib = orderNorm.indexOf(normalizeBucketKey(b));
+            if (ia === -1) ia = 999;
+            if (ib === -1) ib = 999;
+            return ia - ib;
+          });
+        } else {
+          groupNames.sort(function (a, b) { return groups[b].length - groups[a].length; });
+        }
+        groupNames.forEach(function (groupName) {
+          var list = groups[groupName];
+          var displayName = groupName === '(blank)' ? 'Unspecified' : formatBucketLabel(groupName);
+          var color = departmentColors[displayName] || departmentColors[groupName] || '#8b949e';
+          var card = document.createElement('div');
+          card.className = 'dept-card collapsed';
+          card.style.setProperty('--dept-color', color);
+          var header = document.createElement('div');
+          header.className = 'dept-header';
+          header.innerHTML = '<span class="dept-name">' + escapeHtml(displayName) + '</span><span class="dept-count">' + list.length + ' employees</span>';
+          var body = document.createElement('div');
+          body.className = 'dept-body';
+          list.forEach(function (emp) { renderEmployeeCard(emp, body); });
+          header.addEventListener('click', function () { card.classList.toggle('collapsed'); });
+          card.appendChild(header);
+          card.appendChild(body);
+          contentEl.appendChild(card);
+        });
+      }
+
+      if (generateBtn) {
+        generateBtn.addEventListener('click', function () {
+          var errEl = document.getElementById('landing-error');
+          if (errEl) errEl.textContent = '';
+          var pasteEl = document.getElementById('csv-paste');
+          var csvText = (pasteEl && pasteEl.value ? pasteEl.value : '').trim();
+          if (!csvText) {
+            if (errEl) errEl.textContent = 'Add a CSV file (drop or choose) or paste CSV above, then click Generate Map.';
+            return;
+          }
+          var company = (companyFilter && companyFilter.value ? companyFilter.value : '').trim();
+          var result;
+          try {
+            result = window.TalentMapParser.processCSV(csvText, company || undefined);
+          } catch (err) {
+            if (errEl) errEl.textContent = 'Failed to parse CSV: ' + (err.message || err);
+            return;
+          }
+          if (!result || result.totalEmployees === 0) {
+            if (errEl) errEl.textContent = 'No employees found. Try a different company filter or check the CSV.';
+            return;
+          }
+          currentResult = result;
+          landing.classList.add('hidden');
+          mapView.classList.add('visible');
+          mapTitle.textContent = result.companyName + ' Talent Map';
+          if (document.title !== undefined) document.title = result.companyName + ' Talent Map';
+          totalCount.textContent = result.totalEmployees;
+          var uOrgs = {};
+          result.employeesFlat.forEach(function (e) {
+            var o = normalizeBucketKey((e.org || '').trim());
+            if (o) uOrgs[o] = true;
+          });
+          if (orgCountEl) orgCountEl.textContent = Object.keys(uOrgs).length;
+          locationCount.textContent = result.locations.length;
+
+          var groupBySelect = document.getElementById('list-group-by');
+          var listSearchEl = document.getElementById('list-search');
+          var groupBy = (groupBySelect && groupBySelect.value) ? groupBySelect.value : 'org-then-team';
+          listSearchQuery = (listSearchEl && listSearchEl.value) ? listSearchEl.value : '';
+          renderListByGroup(result, groupBy, listSearchQuery);
+          buildDashboard(result);
+
+          if (groupBySelect) {
+            groupBySelect.onchange = function () {
+              if (currentResult) {
+                renderListByGroup(currentResult, groupBySelect.value, listSearchQuery);
+                var tabsEl = document.getElementById('view-tabs');
+                if (tabsEl) tabsEl.querySelectorAll('.view-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-group') === groupBySelect.value); });
+              }
+            };
+          }
+          if (listSearchEl) {
+            listSearchEl.oninput = listSearchEl.onkeyup = function () {
+              listSearchQuery = (listSearchEl.value || '').trim();
+              if (currentResult) renderListByGroup(currentResult, groupBySelect ? groupBySelect.value : 'org-then-team', listSearchQuery);
+            };
+          }
+          saveMapToBackendAndReplaceUrl(currentResult, function (err) {
+            if (!err) return;
+            var statusEl = document.getElementById('enrich-status');
+            if (statusEl) statusEl.textContent = 'Save failed (refresh may lose data): ' + err;
+          });
+        });
+      }
+
+      var enrichStatusInterval = null;
+      var enrichPollInterval = null;
+      var enrichTotalCount = 0;
+      var enrichEnrichedCount = 0;
+      var enrichCountAtStart = null;
+      var enrichCompleted = false;
+      var enrichPollStartTime = 0;
+      var ENRICH_POLL_MS = 2500;
+
+      var enrichLastSyncMs = 0;
+      var NIGHT_START_HOUR = 23;
+      var NIGHT_END_HOUR = 5;
+      var DEFAULT_MS_PER_PROFILE = 95000;
+      function next5am(d) {
+        var out = new Date(d);
+        var h = out.getHours();
+        if (h < NIGHT_END_HOUR) {
+          out.setHours(NIGHT_END_HOUR, 0, 0, 0);
+        } else {
+          out.setDate(out.getDate() + 1);
+          out.setHours(NIGHT_END_HOUR, 0, 0, 0);
+        }
+        return out.getTime();
+      }
+      function msUntil11pm(d) {
+        var h = d.getHours(), m = d.getMinutes(), s = d.getSeconds(), ms = d.getMilliseconds();
+        if (h >= NIGHT_START_HOUR) return 0;
+        return (NIGHT_START_HOUR - h) * 3600000 - m * 60000 - s * 1000 - ms;
+      }
+      function estimateCompletionMs(remainingProfiles, avgMsPerProfile) {
+        if (remainingProfiles <= 0) return 0;
+        var workLeftMs = remainingProfiles * avgMsPerProfile;
+        var t = Date.now();
+        while (workLeftMs > 0) {
+          var d = new Date(t);
+          var h = d.getHours();
+          if (h >= NIGHT_START_HOUR || h < NIGHT_END_HOUR) {
+            t = next5am(d);
+            continue;
+          }
+          var until11 = msUntil11pm(d);
+          var segment = Math.min(workLeftMs, until11);
+          if (segment <= 0) { t = next5am(d); continue; }
+          t += segment;
+          workLeftMs -= segment;
+        }
+        return t - Date.now();
+      }
+      function formatEstimate(ms) {
+        if (ms < 60000) return '&lt; 1 min';
+        var totalMin = Math.round(ms / 60000);
+        if (totalMin < 60) return '~' + totalMin + ' min';
+        var h = Math.floor(totalMin / 60);
+        var m = totalMin % 60;
+        return '~' + h + ' h ' + (m > 0 ? m + ' min' : '');
+      }
+      function updateEnrichStatusText() {
+        var el = document.getElementById('enrich-status');
+        var syncEl = document.getElementById('enrich-last-sync');
+        if (!el || enrichTotalCount <= 0) return;
+        var remaining = Math.max(0, enrichTotalCount - enrichEnrichedCount);
+        var avgMs = DEFAULT_MS_PER_PROFILE;
+        if (enrichPollStartTime > 0 && enrichEnrichedCount >= 1) {
+          var elapsed = Date.now() - enrichPollStartTime;
+          avgMs = Math.max(20000, Math.min(300000, Math.round(elapsed / enrichEnrichedCount)));
+        }
+        var estMs = remaining > 0 ? estimateCompletionMs(remaining, avgMs) : 0;
+        var estStr = remaining > 0 && estMs > 0 ? ' Est. completion: ' + formatEstimate(estMs) + '.' : '';
+        el.innerHTML = '<span class="enrich-count">' + enrichEnrichedCount + ' of ' + enrichTotalCount + '</span> profiles enriched' + (remaining > 0 ? ' — ' + remaining + ' remaining.' : '.') + estStr + ' New tab opens when done.';
+        if (syncEl && enrichPollInterval) {
+          if (enrichLastSyncMs > 0) {
+            var secAgo = Math.round((Date.now() - enrichLastSyncMs) / 1000);
+            syncEl.textContent = 'Count synced ' + (secAgo < 5 ? 'just now' : secAgo + 's ago') + ' from server.';
+            syncEl.classList.remove('hidden');
+          } else {
+            syncEl.textContent = 'Waiting for server…';
+            syncEl.classList.remove('hidden');
+          }
+        } else if (syncEl) {
+          syncEl.classList.add('hidden');
+        }
+      }
+
+      var refreshBannerBtn = document.getElementById('refresh-data-scroll-btn');
+      if (refreshBannerBtn) {
+        refreshBannerBtn.addEventListener('click', function () {
+          var eb = document.getElementById('enrich-linkedin-btn');
+          if (eb) { eb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); eb.focus(); }
+        });
+      }
+      function runEnrichFromCurrentResult(skipLinkedInConfirm) {
+        if (!currentResult || !currentResult.employeesFlat || currentResult.employeesFlat.length === 0) return;
+        var withLinkedIn = currentResult.employeesFlat.filter(function (e) {
+          return !!normalizeLinkedInUrl((e.linkedin || e.linkedin_url || '').trim());
+        });
+        if (withLinkedIn.length === 0) {
+          alert('No LinkedIn URLs found. Your CSV needs a column with profile links. Use a header like "LinkedIn", "LinkedIn URL", "Profile URL", or "Profile Link", or put full URLs (linkedin.com/in/...) or just the slug in one column. Rebuild the app and hard-refresh if you changed the parser.');
+          return;
+        }
+        var total = currentResult.employeesFlat.length;
+        if (!skipLinkedInConfirm && (withLinkedIn.length < total * 0.5 || withLinkedIn.length < 10)) {
+          var msg = 'Only ' + withLinkedIn.length + ' of ' + total + ' rows have a LinkedIn URL. Enrichment will run for ' + withLinkedIn.length + ' profile(s) only.\n\nIf you expected hundreds or thousands, the CSV column was not detected. Rebuild the app (go build), hard-refresh the page, then try again. Or ensure one column contains only LinkedIn URLs or profile slugs (e.g. john-doe).\n\nContinue with ' + withLinkedIn.length + ' anyway?';
+          if (!confirm(msg)) return;
+        }
+        var statusEl = document.getElementById('enrich-status');
+        var pauseBtn = document.getElementById('pause-enrich-btn');
+        enrichTotalCount = withLinkedIn.length;
+        enrichEnrichedCount = 0;
+        enrichCountAtStart = null;
+        enrichCompleted = false;
+        enrichLastSyncMs = 0;
+        if (statusEl) statusEl.innerHTML = '<span class="enrich-count">0 of ' + enrichTotalCount + '</span> profiles enriched — ' + enrichTotalCount + ' remaining. New tab opens when done.';
+        var syncEl = document.getElementById('enrich-last-sync');
+        if (syncEl) { syncEl.textContent = 'Waiting for server…'; syncEl.classList.remove('hidden'); }
+        if (pauseBtn) pauseBtn.style.display = 'inline-block';
+        if (enrichStatusInterval) clearInterval(enrichStatusInterval);
+        enrichStatusInterval = setInterval(updateEnrichStatusText, 1000);
+        var detail = { candidates: withLinkedIn };
+        var ev = new CustomEvent('talentMapEnrichRequest', { detail: detail, bubbles: true });
+        var enrichResponseReceived = false;
+        var enrichResponseTimeout = setTimeout(function () {
+          if (enrichResponseReceived) return;
+          var statusEl = document.getElementById('enrich-status');
+          if (statusEl) {
+            statusEl.innerHTML = 'Extension did not respond. Install the <strong>Recruiter Export</strong> Chrome extension and ensure this page URL is allowed (e.g. localhost or talent-mapping.experimental.apps.applied.dev). <a href="#" id="enrich-retry-link">Refresh the page</a> and try Enrich again.';
+            var link = document.getElementById('enrich-retry-link');
+            if (link) link.onclick = function () { window.location.reload(); return false; };
+          }
+        }, 6000);
+        window.addEventListener('talentMapEnrichResponse', function onResponse() {
+          enrichResponseReceived = true;
+          window.removeEventListener('talentMapEnrichResponse', onResponse);
+          clearTimeout(enrichResponseTimeout);
+        }, { once: true });
+        window.dispatchEvent(ev);
+      }
+
+      var enrichBtn = document.getElementById('enrich-linkedin-btn');
+      if (enrichBtn) {
+        enrichBtn.addEventListener('click', function () {
+          if (!currentResult || !currentResult.employeesFlat || currentResult.employeesFlat.length === 0) {
+            alert('Generate a map first (add CSV and click Generate Map).');
+            return;
+          }
+          runEnrichFromCurrentResult();
+        });
+        var resumeEnrichBtn = document.getElementById('resume-enrich-btn');
+        if (resumeEnrichBtn) {
+          resumeEnrichBtn.addEventListener('click', function () {
+            if (!currentResult || !currentResult.employeesFlat || currentResult.employeesFlat.length === 0) return;
+            var withLinkedIn = currentResult.employeesFlat.filter(function (e) {
+              return !!normalizeLinkedInUrl((e.linkedin || e.linkedin_url || '').trim());
+            });
+            if (withLinkedIn.length === 0) return;
+            var mapSlug = (new URLSearchParams(window.location.search)).get('map') || '';
+            if (!mapSlug) {
+              alert('No map link to resume. Use "Enrich from LinkedIn" first, or open a saved map with ?map=... in the URL.');
+              return;
+            }
+            var statusEl = document.getElementById('enrich-status');
+            var pauseBtn = document.getElementById('pause-enrich-btn');
+            enrichTotalCount = withLinkedIn.length;
+            enrichEnrichedCount = 0;
+            enrichCountAtStart = 0;
+            enrichCompleted = false;
+            enrichLastSyncMs = 0;
+            if (statusEl) statusEl.textContent = 'Resuming… loading saved progress.';
+            var syncEl = document.getElementById('enrich-last-sync');
+            if (syncEl) { syncEl.textContent = 'Waiting for server…'; syncEl.classList.remove('hidden'); }
+            if (pauseBtn) pauseBtn.style.display = 'inline-block';
+            if (enrichStatusInterval) clearInterval(enrichStatusInterval);
+            enrichStatusInterval = setInterval(updateEnrichStatusText, 1000);
+            function dispatchResume() {
+              window.dispatchEvent(new CustomEvent('talentMapEnrichRequest', { detail: { candidates: withLinkedIn, mapSlug: mapSlug, isResume: true } }));
+            }
+            fetch('/api/maps/' + encodeURIComponent(mapSlug) + '/count')
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (data) {
+                var savedCount = (data && data.profile_count != null) ? parseInt(data.profile_count, 10) : 0;
+                if (!isNaN(savedCount) && savedCount >= 0) {
+                  enrichEnrichedCount = Math.min(savedCount, enrichTotalCount);
+                  enrichCountAtStart = 0;
+                }
+                if (statusEl) updateEnrichStatusText();
+                dispatchResume();
+              })
+              .catch(function () {
+                dispatchResume();
+              });
+          });
+        }
+      }
+      var saveShareBtn = document.getElementById('save-share-btn');
+      if (saveShareBtn) {
+        saveShareBtn.addEventListener('click', function () {
+          if (!currentResult || !currentResult.employeesFlat || currentResult.employeesFlat.length === 0) {
+            alert('Generate a map first (add CSV and click Generate Map).');
+            return;
+          }
+          saveShareBtn.disabled = true;
+          var statusEl = document.getElementById('enrich-status');
+          if (statusEl) statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          saveMapToBackendAndReplaceUrl(currentResult, function (err) {
+            saveShareBtn.disabled = false;
+            if (err) {
+              if (statusEl) statusEl.textContent = 'Save failed: ' + err;
+              alert('Save failed: ' + err);
+            }
+          });
+        });
+      }
+      var importUpdatedCsvBtn = document.getElementById('import-updated-csv-btn');
+      var importUpdatedCsvInput = document.getElementById('import-updated-csv-input');
+      if (importUpdatedCsvBtn && importUpdatedCsvInput) {
+        importUpdatedCsvBtn.addEventListener('click', function () {
+          var slug = (new URLSearchParams(window.location.search)).get('map') || '';
+          if (!slug) {
+            if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'Save the map first, then use Import updated CSV.';
+            return;
+          }
+          if (!currentResult || !currentResult.employeesFlat || currentResult.employeesFlat.length === 0) {
+            if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'Load a map first.';
+            return;
+          }
+          importUpdatedCsvInput.value = '';
+          importUpdatedCsvInput.click();
+        });
+        importUpdatedCsvInput.addEventListener('change', function () {
+          var slug = (new URLSearchParams(window.location.search)).get('map') || '';
+          var file = importUpdatedCsvInput.files && importUpdatedCsvInput.files[0];
+          importUpdatedCsvInput.value = '';
+          if (!file || !slug || !currentResult || !currentResult.employeesFlat) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var csvText = (reader.result && String(reader.result)) || '';
+            if (!csvText.trim()) {
+              if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'CSV file is empty.';
+              return;
+            }
+            var parsed;
+            try {
+              parsed = window.TalentMapParser.processCSV(csvText, (currentResult.companyName || '').trim() || undefined);
+            } catch (e) {
+              if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'CSV parse failed: ' + (e.message || e);
+              return;
+            }
+            if (!parsed || !parsed.employeesFlat || parsed.employeesFlat.length === 0) {
+              if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'No rows in CSV.';
+              return;
+            }
+            var existingUrls = {};
+            currentResult.employeesFlat.forEach(function (e) {
+              var u = normalizeLinkedInUrl((e.linkedin || e.linkedin_url || '').trim());
+              if (u) existingUrls[u] = true;
+            });
+            var newRows = parsed.employeesFlat.filter(function (e) {
+              var u = normalizeLinkedInUrl((e.linkedin || e.linkedin_url || '').trim());
+              return u && !existingUrls[u];
+            });
+            if (newRows.length === 0) {
+              if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'No new profiles in this CSV (all LinkedIn URLs already on the map).';
+              return;
+            }
+            var statusEl = document.getElementById('enrich-status');
+            if (statusEl) statusEl.innerHTML = 'Importing ' + newRows.length + ' new profiles — starting enrichment. New tab opens when done.';
+            var pauseBtn = document.getElementById('pause-enrich-btn');
+            if (pauseBtn) pauseBtn.style.display = 'inline-block';
+            enrichTotalCount = newRows.length;
+            enrichEnrichedCount = 0;
+            enrichCountAtStart = null;
+            enrichCompleted = false;
+            enrichLastSyncMs = 0;
+            if (enrichStatusInterval) clearInterval(enrichStatusInterval);
+            enrichStatusInterval = setInterval(updateEnrichStatusText, 1000);
+            var detail = { candidates: newRows, mapSlug: slug };
+            window.dispatchEvent(new CustomEvent('talentMapEnrichRequest', { detail: detail, bubbles: true }));
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+      }
+
+      var addToListBtn = document.getElementById('add-to-list-btn');
+      if (addToListBtn) {
+        addToListBtn.addEventListener('click', function () {
+          var slug = (new URLSearchParams(window.location.search)).get('map') || '';
+          if (!slug) {
+            if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'Save the map first, then add to list.';
+            return;
+          }
+          addToListBtn.disabled = true;
+          addToListBtn.textContent = 'Adding…';
+          var companyName = (currentResult && currentResult.companyName) ? String(currentResult.companyName).trim() : '';
+          if (companyName === 'Talent Map') companyName = '';
+          var body = companyName ? JSON.stringify({ company_name: companyName }) : undefined;
+          fetch('/api/maps/' + encodeURIComponent(slug) + '/add-to-list', { method: 'PATCH', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body })
+            .then(function (r) {
+              if (!r.ok) return r.json().then(function (d) { throw new Error(d.error || r.statusText); });
+              return r.json();
+            })
+            .then(function () {
+              addToListBtn.textContent = 'In list';
+              addToListBtn.title = 'This map appears in the landing page dropdown.';
+            })
+            .catch(function (e) {
+              addToListBtn.disabled = false;
+              addToListBtn.textContent = 'Save to talent map list';
+              if (document.getElementById('enrich-status')) document.getElementById('enrich-status').textContent = 'Could not add to list: ' + (e.message || e);
+            });
+        });
+      }
+      function stopEnrichPolling() {
+        if (enrichPollInterval) {
+          clearInterval(enrichPollInterval);
+          enrichPollInterval = null;
+        }
+      }
+      function startEnrichPolling(jobSlug) {
+        stopEnrichPolling();
+        enrichPollStartTime = Date.now();
+        var base = window.location.origin;
+        var lastMergedCount = 0;
+        enrichPollInterval = setInterval(function () {
+          if (!currentResult || !currentResult.employeesFlat) return;
+          fetch(base + '/api/maps/' + encodeURIComponent(jobSlug))
+            .then(function (r) {
+              if (!r.ok) return null;
+              return r.json();
+            })
+            .then(function (data) {
+              if (!data || !data.profiles) return;
+              var serverCount = data.profiles.length;
+              if (enrichCountAtStart == null) enrichCountAtStart = serverCount;
+              var newThisRun = Math.max(0, serverCount - enrichCountAtStart);
+              enrichEnrichedCount = enrichTotalCount > 0 ? Math.min(newThisRun, enrichTotalCount) : newThisRun;
+              enrichLastSyncMs = Date.now();
+              updateEnrichStatusText();
+              if (data.profiles.length <= lastMergedCount) return;
+              lastMergedCount = data.profiles.length;
+              mergeEnrichedProfiles(currentResult.employeesFlat, data.profiles);
+              var groupBySelect = document.getElementById('list-group-by');
+              var searchEl = document.getElementById('list-search');
+              renderListByGroup(currentResult, groupBySelect ? groupBySelect.value : 'org-then-team', searchEl ? searchEl.value : '');
+              if (data.company_name && data.company_name !== 'Enrichment in progress') {
+                var profileCount = (data.profiles && data.profiles.length) || 0;
+                var minPollTimeMs = 5000;
+                var pollElapsed = Date.now() - enrichPollStartTime;
+                var actuallyComplete = enrichTotalCount > 0 && profileCount >= enrichTotalCount && pollElapsed >= minPollTimeMs;
+                if (!actuallyComplete) return;
+                if (enrichCompleted) return;
+                enrichCompleted = true;
+                stopEnrichPolling();
+                if (enrichStatusInterval) { clearInterval(enrichStatusInterval); enrichStatusInterval = null; }
+                var statusEl = document.getElementById('enrich-status');
+                if (statusEl) statusEl.textContent = 'Enrichment complete. New tab opened.';
+                var resumeBtn = document.getElementById('resume-enrich-btn');
+                if (resumeBtn) resumeBtn.style.display = 'none';
+                var pauseBtn = document.getElementById('pause-enrich-btn');
+                if (pauseBtn) pauseBtn.style.display = 'none';
+                setTimeout(function () {
+                  var el = document.getElementById('enrich-status');
+                  if (el && el.textContent.indexOf('Enrichment complete') !== -1) el.textContent = '';
+                }, 8000);
+                if (window.history && window.history.replaceState && data.slug) {
+                  var u = new URL(window.location.href);
+                  u.searchParams.set('map', data.slug);
+                  u.searchParams.delete('enriched_batch');
+                  window.history.replaceState({}, '', u.toString());
+                }
+                var syncEl = document.getElementById('enrich-last-sync');
+                if (syncEl) syncEl.classList.add('hidden');
+              }
+            })
+            .catch(function () {});
+        }, ENRICH_POLL_MS);
+      }
+      window.addEventListener('talentMapEnrichResponse', function (ev) {
+        var d = (ev && ev.detail) || {};
+        var statusEl = document.getElementById('enrich-status');
+        if (d.ok) {
+          updateEnrichStatusText();
+          if (d.jobSlug) {
+            startEnrichPolling(d.jobSlug);
+            var resumeBtn = document.getElementById('resume-enrich-btn');
+            if (resumeBtn) resumeBtn.style.display = 'inline-block';
+            var pauseBtn = document.getElementById('pause-enrich-btn');
+            if (pauseBtn) pauseBtn.style.display = 'inline-block';
+            if (window.history && window.history.replaceState) {
+              var curMap = (new URLSearchParams(window.location.search)).get('map');
+              if (curMap !== d.jobSlug) {
+                var u = new URL(window.location.href);
+                u.searchParams.set('map', d.jobSlug);
+                u.searchParams.delete('enriched_batch');
+                window.history.replaceState({}, '', u.toString());
+              }
+            }
+          }
+        } else {
+          if (enrichStatusInterval) {
+            clearInterval(enrichStatusInterval);
+            enrichStatusInterval = null;
+          }
+          stopEnrichPolling();
+          enrichTotalCount = 0;
+          enrichEnrichedCount = 0;
+          if (statusEl) statusEl.textContent = 'Enrichment failed: ' + (d.error || 'unknown') + '. Install the Recruiter Export extension and try again.';
+        }
+      });
+
+      var pauseEnrichBtn = document.getElementById('pause-enrich-btn');
+      if (pauseEnrichBtn) {
+        pauseEnrichBtn.addEventListener('click', function () {
+          window.dispatchEvent(new CustomEvent('talentMapPauseEnrichment'));
+          if (enrichStatusInterval) {
+            clearInterval(enrichStatusInterval);
+            enrichStatusInterval = null;
+          }
+          stopEnrichPolling();
+          enrichTotalCount = 0;
+          enrichEnrichedCount = 0;
+          pauseEnrichBtn.style.display = 'none';
+          var statusEl = document.getElementById('enrich-status');
+          if (statusEl) statusEl.textContent = 'Enrichment paused. Resume from the extension notification after you restart the browser.';
+        });
+      }
+      window.addEventListener('talentMapPauseEnrichmentResponse', function (ev) {
+        var d = (ev && ev.detail) || {};
+        if (d && d.ok) {
+          var statusEl = document.getElementById('enrich-status');
+          if (statusEl) statusEl.textContent = 'Enrichment paused. Resume from the extension notification after you restart the browser.';
+        }
+      });
+
+      setInterval(function () {
+        if (!currentResult || !currentResult.employeesFlat || !currentResult.employeesFlat.length) return;
+        if (landing && !landing.classList.contains('hidden')) return;
+        // Do not autosave full CSV payload while LinkedIn enrichment is running.
+        // During enrichment, the extension appends one scraped profile at a time to /api/maps/:slug/append.
+        // Autosaving here would overwrite that slug with all CSV rows and make /count jump to total instantly.
+        if (enrichPollInterval) return;
+        saveMapToBackendAndReplaceUrl(currentResult);
+      }, 90 * 1000);
+    })();
+  </script>
+</body>
+</html>

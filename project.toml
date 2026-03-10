@@ -1,0 +1,11 @@
+name = "talent-mapping"
+enable_postgres = false
+enable_mysql = true
+enable_filestore = false
+enable_secrets = true
+enable_api_gateway = false
+enable_slack = false
+
+[metadata]
+  owner = "gabe.mccarty@applied.co"
+  description = "Recruiting pipeline: RocketReach → Gem → Talent Map (serverless API + embedded map)"

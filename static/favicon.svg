@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F6AF2"/>
+      <stop offset="50%" stop-color="#0d8a4a"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+    <linearGradient id="applied" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5ba3f7"/>
+      <stop offset="50%" stop-color="#0F6AF2"/>
+      <stop offset="100%" stop-color="#0944aa"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark background -->
+  <rect width="64" height="64" rx="14" fill="#0d1117"/>
+  <!-- Line-art frame: hexagon with nodes -->
+  <path d="M32 12 L48 26 L48 38 L32 52 L16 38 L16 26 Z" stroke="url(#frame)" stroke-width="1.25" fill="none" stroke-linejoin="round"/>
+  <circle cx="32" cy="12" r="2" fill="url(#frame)"/>
+  <circle cx="48" cy="26" r="2" fill="url(#frame)"/>
+  <circle cx="48" cy="38" r="2" fill="url(#frame)"/>
+  <circle cx="32" cy="52" r="2" fill="url(#frame)"/>
+  <circle cx="16" cy="38" r="2" fill="url(#frame)"/>
+  <circle cx="16" cy="26" r="2" fill="url(#frame)"/>
+  <!-- Applied logo smaller and centered, not touching frame or nodes -->
+  <g transform="translate(22, 20.33) scale(0.0833)">
+    <polygon points="120,0 240,180 180,180 120,80 60,180 0,180 120,0" fill="url(#applied)"/>
+    <circle cx="120" cy="240" r="40" fill="url(#applied)"/>
+  </g>
+</svg>
